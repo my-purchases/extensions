@@ -1,13 +1,14 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Check, ExternalLink, Loader2, Play, RefreshCw, ShoppingBag, Square, Trash2, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { OrderItem, CollectionStatus } from '@shared/types/order';
-import type { RuntimeMessage, RuntimeResponse, ExportFormat, OrderFilters, AutoCollectState } from '@shared/messages';
-import { OrderList } from './components/OrderList';
+import { WebExtensionBrowserAPI } from '../browser/webextension-adapter';
+import type { AutoCollectState, ExportFormat, OrderFilters, RuntimeMessage, RuntimeResponse } from '../messages';
+import type { CollectionStatus, OrderItem } from '../types/order';
 import { ExportPanel } from './components/ExportPanel';
 import { FilterBar } from './components/FilterBar';
-import { StatusBadge } from './components/StatusBadge';
 import { LanguageSelector } from './components/LanguageSelector';
-import { ShoppingBag, RefreshCw, Trash2, ExternalLink, Play, Square, Loader2 } from 'lucide-react';
+import { OrderList } from './components/OrderList';
+import { StatusBadge } from './components/StatusBadge';
 
 type ProviderTab = 'all' | 'aliexpress' | 'temu' | 'allegro' | 'amazon';
 
@@ -19,8 +20,18 @@ const PROVIDER_TAB_KEYS: Record<ProviderTab, string> = {
   amazon: 'tabs.amazon',
 };
 
+const browserAPI = new WebExtensionBrowserAPI();
+
 function sendMessage(message: RuntimeMessage): Promise<RuntimeResponse> {
-  return chrome.runtime.sendMessage(message);
+  return browserAPI.sendRuntimeMessage<RuntimeResponse>(message);
+}
+
+function getExtensionVersion(): string {
+  try {
+    return chrome.runtime?.getManifest?.().version ?? '1.0.0';
+  } catch {
+    return '1.0.0';
+  }
 }
 
 function detectProviderTabFromUrl(url: string): ProviderTab | null {
@@ -43,6 +54,8 @@ export default function App() {
   const [filters, setFilters] = useState<OrderFilters>({});
   const [loading, setLoading] = useState(true);
   const [showExport, setShowExport] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [providerTab, setProviderTab] = useState<ProviderTab>('all');
   const [autoCollect, setAutoCollect] = useState<AutoCollectState>({
     isRunning: false,
@@ -51,18 +64,44 @@ export default function App() {
   });
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const appVersion = getExtensionVersion();
+
+  const showNotice = useCallback((type: 'success' | 'error', text: string) => {
+    if (noticeTimerRef.current) {
+      clearTimeout(noticeTimerRef.current);
+    }
+    setNotice({ type, text });
+    noticeTimerRef.current = setTimeout(() => {
+      setNotice(null);
+      noticeTimerRef.current = null;
+    }, 4000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current) {
+        clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
 
   // Auto-detect provider tab from current browser tab URL
   useEffect(() => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const activeTab = tabs[0];
-      if (activeTab?.url) {
-        const detected = detectProviderTabFromUrl(activeTab.url);
-        if (detected) {
-          setProviderTab(detected);
+    browserAPI
+      .queryTabs({ active: true, currentWindow: true })
+      .then((tabs) => {
+        const activeTab = tabs[0];
+        if (activeTab?.url) {
+          const detected = detectProviderTabFromUrl(activeTab.url);
+          if (detected) {
+            setProviderTab(detected);
+          }
         }
-      }
-    });
+      })
+      .catch(() => {
+        // Ignore tab query errors
+      });
   }, []);
 
   const loadOrders = useCallback(async () => {
@@ -102,11 +141,9 @@ export default function App() {
       const res = await sendMessage({ type: 'AUTO_COLLECT_STATUS' });
       if (res.success && res.autoCollect) {
         setAutoCollect(res.autoCollect);
-        // If done, stop polling
         if (!res.autoCollect.isRunning && pollRef.current) {
           clearInterval(pollRef.current);
           pollRef.current = null;
-          // Reload orders to get the final count
           loadOrders();
         }
       }
@@ -123,12 +160,10 @@ export default function App() {
 
   // Listen for storage changes (real-time updates from content scripts)
   useEffect(() => {
-    const listener = () => {
+    return browserAPI.onStorageChanged(() => {
       loadOrders();
       loadStatus();
-    };
-    chrome.storage.onChanged.addListener(listener);
-    return () => chrome.storage.onChanged.removeListener(listener);
+    });
   }, [loadOrders, loadStatus]);
 
   // Poll auto-collect status while running
@@ -146,8 +181,8 @@ export default function App() {
     };
   }, [autoCollect.isRunning, loadAutoCollectStatus]);
 
-  const handleClearAll = async () => {
-    if (!confirm(t('dialogs.deleteConfirm'))) return;
+  const handleConfirmClearAll = async () => {
+    setConfirmClear(false);
     await sendMessage({ type: 'CLEAR_ORDERS' });
     setOrders([]);
   };
@@ -158,11 +193,10 @@ export default function App() {
 
     if (format === 'clipboard') {
       await navigator.clipboard.writeText(res.data);
-      alert(t('dialogs.copiedToClipboard'));
+      showNotice('success', t('dialogs.copiedToClipboard'));
       return;
     }
 
-    // Download file
     const mimeTypes: Record<string, string> = {
       csv: 'text/csv',
       json: 'application/json',
@@ -187,13 +221,13 @@ export default function App() {
 
   const handleOpenOrders = () => {
     if (providerTab === 'temu') {
-      chrome.tabs.create({ url: 'https://www.temu.com/bgt_orders.html' });
+      browserAPI.createTab('https://www.temu.com/bgt_orders.html');
     } else if (providerTab === 'allegro') {
-      chrome.tabs.create({ url: 'https://allegro.pl/moje-allegro/zakupy/kupione' });
+      browserAPI.createTab('https://allegro.pl/moje-allegro/zakupy/kupione');
     } else if (providerTab === 'amazon') {
-      chrome.tabs.create({ url: 'https://www.amazon.com/gp/css/order-history' });
+      browserAPI.createTab('https://www.amazon.com/gp/css/order-history');
     } else {
-      chrome.tabs.create({ url: 'https://www.aliexpress.com/p/order/index.html' });
+      browserAPI.createTab('https://www.aliexpress.com/p/order/index.html');
     }
   };
 
@@ -201,14 +235,13 @@ export default function App() {
     const res = await sendMessage({ type: 'START_AUTO_COLLECT' });
     if (res.success) {
       setAutoCollect({ isRunning: true, currentPage: 0, totalOrders: orders.length });
-      // Start polling for progress
       if (!pollRef.current) {
         pollRef.current = setInterval(() => {
           loadAutoCollectStatus();
         }, 2000);
       }
     } else if (!res.success) {
-      alert(res.error || 'Failed to start auto-collect');
+      showNotice('error', res.error || 'Failed to start auto-collect');
     }
   };
 
@@ -224,20 +257,29 @@ export default function App() {
 
   const getEmptyInstructions = (): string => {
     switch (providerTab) {
-      case 'temu': return t('empty.instructionsTemu');
-      case 'allegro': return t('empty.instructionsAllegro');
-      case 'aliexpress': return t('empty.instructionsAliexpress');
-      case 'amazon': return t('empty.instructionsAmazon');
-      default: return t('empty.instructionsAll');
+      case 'temu':
+        return t('empty.instructionsTemu');
+      case 'allegro':
+        return t('empty.instructionsAllegro');
+      case 'aliexpress':
+        return t('empty.instructionsAliexpress');
+      case 'amazon':
+        return t('empty.instructionsAmazon');
+      default:
+        return t('empty.instructionsAll');
     }
   };
 
   const getGoToLabel = (): string => {
     switch (providerTab) {
-      case 'temu': return t('empty.goToTemu');
-      case 'allegro': return t('empty.goToAllegro');
-      case 'amazon': return t('empty.goToAmazon');
-      default: return t('empty.goToAliexpress');
+      case 'temu':
+        return t('empty.goToTemu');
+      case 'allegro':
+        return t('empty.goToAllegro');
+      case 'amazon':
+        return t('empty.goToAmazon');
+      default:
+        return t('empty.goToAliexpress');
     }
   };
 
@@ -303,7 +345,10 @@ export default function App() {
         )}
 
         <button
-          onClick={() => { loadOrders(); loadStatus(); }}
+          onClick={() => {
+            loadOrders();
+            loadStatus();
+          }}
           className="flex items-center gap-1 text-xs px-2 py-1.5 text-gray-500 hover:bg-gray-100 rounded-md transition-colors"
           title={t('actions.refresh')}
         >
@@ -320,13 +365,56 @@ export default function App() {
           {t('actions.export', { count: orders.length })}
         </button>
         <button
-          onClick={handleClearAll}
+          onClick={() => setConfirmClear((prev) => !prev)}
           disabled={orders.length === 0}
           className="flex items-center gap-1 text-xs px-2 py-1.5 text-red-500 hover:bg-red-50 rounded-md disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
         >
           <Trash2 size={14} />
         </button>
       </div>
+
+      {/* Inline clear confirmation */}
+      {confirmClear && (
+        <div className="px-4 py-2 bg-red-50 border-b border-red-200 flex items-center justify-between gap-2">
+          <span className="text-xs text-red-700">{t('dialogs.deleteConfirm')}</span>
+          <div className="flex items-center gap-1 flex-shrink-0">
+            <button
+              onClick={handleConfirmClearAll}
+              className="p-1 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
+              aria-label="Confirm delete"
+            >
+              <Check size={14} />
+            </button>
+            <button
+              onClick={() => setConfirmClear(false)}
+              className="p-1 bg-white text-gray-600 border border-gray-200 rounded hover:bg-gray-100 transition-colors"
+              aria-label="Cancel delete"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Inline notification banner */}
+      {notice && (
+        <div
+          className={`px-4 py-2 border-b flex items-center justify-between gap-2 text-xs ${
+            notice.type === 'success'
+              ? 'bg-green-50 border-green-200 text-green-700'
+              : 'bg-red-50 border-red-200 text-red-600'
+          }`}
+        >
+          <span>{notice.text}</span>
+          <button
+            onClick={() => setNotice(null)}
+            className="opacity-70 hover:opacity-100 transition-opacity"
+            aria-label="Dismiss"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* Auto-collect progress bar */}
       {autoCollect.isRunning && (
@@ -362,9 +450,7 @@ export default function App() {
           <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
             <ShoppingBag size={40} className="text-gray-300 mb-3" />
             <p className="text-sm text-gray-500 mb-1">{t('empty.noOrders')}</p>
-            <p className="text-xs text-gray-400">
-              {getEmptyInstructions()}
-            </p>
+            <p className="text-xs text-gray-400">{getEmptyInstructions()}</p>
             <button
               onClick={handleOpenOrders}
               className="mt-4 text-xs px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
@@ -379,7 +465,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="px-4 py-2 bg-white border-t border-gray-200 text-[10px] text-gray-400 text-center">
-        {t('footer', { version: '0.4.0' })}
+        {t('footer', { version: appVersion })}
       </footer>
     </div>
   );

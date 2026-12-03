@@ -1,0 +1,29 @@
+{
+  "name": "my-purchases-extensions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "chrome",
+    "safari"
+  ],
+  "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "typecheck": "npm run typecheck -w shared && npm run typecheck -w chrome && npm run typecheck -w safari",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:chrome": "npm run build -w chrome",
+    "build:safari": "npm run build -w safari",
+    "build": "npm run build:chrome && npm run build:safari",
+    "pack": "node scripts/pack.mjs",
+    "screenshots": "node chrome/screenshots/take-screenshots.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "latest",
+    "happy-dom": "latest",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

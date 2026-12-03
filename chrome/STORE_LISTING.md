@@ -4,17 +4,20 @@
 My Purchases Collector
 
 ## Short Description (132 chars max)
-Collect & export AliExpress, Temu, Allegro & Amazon orders to CSV/JSON/HTML. 15 languages, auto detection. Privacy-first — all local.
+Collect & export AliExpress, Temu, Allegro & Amazon orders. Works on Chrome, Brave, Edge, Opera & all Chromium browsers. Local-only.
 
 ## Detailed Description
 
 My Purchases Collector automatically captures your order data from AliExpress, Temu, Allegro, and Amazon as you browse — no manual copy-pasting, no scraping.
 
+SUPPORTED BROWSERS (ALL CHROMIUM-BASED)
+Works seamlessly on all Chromium-based desktop browsers supporting Chrome Web Store Manifest V3 extensions
+
 SUPPORTED PLATFORMS
 • AliExpress
 • Temu
 • Allegro (allegro.pl and allegro.cz)
-• Amazon (21 marketplaces: amazon.com, amazon.de, amazon.co.uk, amazon.pl, amazon.fr, amazon.it, amazon.es, amazon.nl, amazon.se, amazon.ca, amazon.com.mx, amazon.com.br, amazon.co.jp, amazon.in, amazon.com.au, amazon.sg, amazon.ae, amazon.sa, amazon.eg, amazon.com.be, amazon.com.tr)
+• Amazon (21 marketplaces)
 
 HOW IT WORKS
 1. Install the extension and go to your order history on AliExpress, Temu, Allegro, or Amazon
@@ -57,13 +60,13 @@ PRIVACY
 • Open source under MIT license
 
 PERMISSIONS EXPLAINED
-• Storage: Saves collected orders and collection status locally in your browser using chrome.storage.local. This is the extension's primary data store — orders persist between browser sessions without any external server.
+• Storage: Saves collected orders and collection status locally in your browser using chrome.storage.local (and session storage for auto-collect state). This is the extension's primary data store — orders persist between browser sessions without any external server.
 • Unlimited Storage: Removes the default 10 MB quota on local storage. The "Collect All" feature can capture your entire order history, which for power users with thousands of orders may exceed the standard limit.
 • Tabs: Required for the auto-collect feature — the extension needs to find your open order page (chrome.tabs.query) and send start/stop commands to the content script (chrome.tabs.sendMessage). Also used to open the orders page from the popup.
 • Host access (aliexpress.com, temu.com, allegro.pl, allegro.cz, amazon.com + 20 regional domains): Allows content scripts to run on supported e-commerce pages. For AliExpress, Temu, and Allegro this enables API response interception. For Amazon this enables order page parsing across all 21 marketplace domains.
 
 SOURCE CODE
-https://github.com/my-purchases/extensions/tree/master/chrome
+https://github.com/my-purchases/extensions
 
 ## Category
 Shopping

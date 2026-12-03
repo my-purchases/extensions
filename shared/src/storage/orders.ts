@@ -32,6 +32,19 @@ function getAdapter(): StorageAdapter {
   return storageAdapter;
 }
 
+/**
+ * Serialize read-modify-write storage operations so concurrent updates
+ * (e.g. parallel API interceptions) cannot overwrite each other.
+ */
+let storageQueue: Promise<unknown> = Promise.resolve();
+
+function enqueueStorageOp<T>(op: () => Promise<T>): Promise<T> {
+  const next = storageQueue.then(op);
+  // Keep queue chain alive even if an individual operation rejects
+  storageQueue = next.catch(() => {});
+  return next;
+}
+
 // ─── Orders ─────────────────────────────────────────────────
 
 /** Get all stored orders */
@@ -41,8 +54,10 @@ export async function getOrders(): Promise<OrderItem[]> {
 }
 
 /** Save orders (replaces all) */
-export async function setOrders(orders: OrderItem[]): Promise<void> {
-  await getAdapter().set({ [STORAGE_KEY_ORDERS]: orders });
+export function setOrders(orders: OrderItem[]): Promise<void> {
+  return enqueueStorageOp(async () => {
+    await getAdapter().set({ [STORAGE_KEY_ORDERS]: orders });
+  });
 }
 
 /**
@@ -50,57 +65,65 @@ export async function setOrders(orders: OrderItem[]): Promise<void> {
  * Deduplicates by order ID — newer entries replace older ones.
  * Returns the count of newly added orders.
  */
-export async function mergeOrders(newOrders: OrderItem[]): Promise<number> {
-  const existing = await getOrders();
-  const map = new Map<string, OrderItem>();
+export function mergeOrders(newOrders: OrderItem[]): Promise<number> {
+  return enqueueStorageOp(async () => {
+    const existing = await getOrders();
+    const map = new Map<string, OrderItem>();
 
-  // Existing orders first
-  for (const order of existing) {
-    map.set(order.id, order);
-  }
-
-  // New orders overwrite existing with same ID
-  let addedCount = 0;
-  for (const order of newOrders) {
-    if (!map.has(order.id)) {
-      addedCount++;
+    // Existing orders first
+    for (const order of existing) {
+      map.set(order.id, order);
     }
-    map.set(order.id, order);
-  }
 
-  const merged = Array.from(map.values());
-  // Sort by date descending (newest first)
-  merged.sort((a, b) => {
-    const dateA = new Date(a.orderDateIso || a.orderDate).getTime() || 0;
-    const dateB = new Date(b.orderDateIso || b.orderDate).getTime() || 0;
-    return dateB - dateA;
+    // New orders overwrite existing with same ID
+    let addedCount = 0;
+    for (const order of newOrders) {
+      if (!map.has(order.id)) {
+        addedCount++;
+      }
+      map.set(order.id, order);
+    }
+
+    const merged = Array.from(map.values());
+    // Sort by date descending (newest first)
+    merged.sort((a, b) => {
+      const dateA = new Date(a.orderDateIso || a.orderDate).getTime() || 0;
+      const dateB = new Date(b.orderDateIso || b.orderDate).getTime() || 0;
+      return dateB - dateA;
+    });
+
+    await getAdapter().set({ [STORAGE_KEY_ORDERS]: merged });
+    return addedCount;
   });
-
-  await setOrders(merged);
-  return addedCount;
 }
 
 /** Delete orders by IDs */
-export async function deleteOrders(ids: string[]): Promise<void> {
-  const idSet = new Set(ids);
-  const existing = await getOrders();
-  const filtered = existing.filter((o) => !idSet.has(o.id));
-  await setOrders(filtered);
+export function deleteOrders(ids: string[]): Promise<void> {
+  return enqueueStorageOp(async () => {
+    const idSet = new Set(ids);
+    const existing = await getOrders();
+    const filtered = existing.filter((o) => !idSet.has(o.id));
+    await getAdapter().set({ [STORAGE_KEY_ORDERS]: filtered });
+  });
 }
 
 /** Update a single order */
-export async function updateOrder(id: string, updates: Partial<OrderItem>): Promise<void> {
-  const existing = await getOrders();
-  const idx = existing.findIndex((o) => o.id === id);
-  if (idx >= 0) {
-    existing[idx] = { ...existing[idx], ...updates };
-    await setOrders(existing);
-  }
+export function updateOrder(id: string, updates: Partial<OrderItem>): Promise<void> {
+  return enqueueStorageOp(async () => {
+    const existing = await getOrders();
+    const idx = existing.findIndex((o) => o.id === id);
+    if (idx >= 0) {
+      existing[idx] = { ...existing[idx], ...updates };
+      await getAdapter().set({ [STORAGE_KEY_ORDERS]: existing });
+    }
+  });
 }
 
 /** Clear all orders */
-export async function clearOrders(): Promise<void> {
-  await getAdapter().remove(STORAGE_KEY_ORDERS);
+export function clearOrders(): Promise<void> {
+  return enqueueStorageOp(async () => {
+    await getAdapter().remove(STORAGE_KEY_ORDERS);
+  });
 }
 
 // ─── Collection Status ──────────────────────────────────────
@@ -118,9 +141,11 @@ export async function getStatus(): Promise<CollectionStatus> {
   return { ...defaultStatus, ...(result[STORAGE_KEY_STATUS] as Partial<CollectionStatus>) };
 }
 
-export async function updateStatus(updates: Partial<CollectionStatus>): Promise<CollectionStatus> {
-  const current = await getStatus();
-  const updated = { ...current, ...updates };
-  await getAdapter().set({ [STORAGE_KEY_STATUS]: updated });
-  return updated;
+export function updateStatus(updates: Partial<CollectionStatus>): Promise<CollectionStatus> {
+  return enqueueStorageOp(async () => {
+    const current = await getStatus();
+    const updated = { ...current, ...updates };
+    await getAdapter().set({ [STORAGE_KEY_STATUS]: updated });
+    return updated;
+  });
 }

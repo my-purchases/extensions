@@ -55,9 +55,14 @@ export function exportToCsv(orders: OrderItem[]): string {
 
 function escapeCsv(value: string): string {
   if (!value) return '';
-  // If value contains comma, quote, or newline, wrap in quotes
-  if (value.includes(',') || value.includes('"') || value.includes('\n')) {
-    return `"${value.replace(/"/g, '""')}"`;
+  let safe = value;
+  // Prevent CSV formula injection when opened in spreadsheet software
+  if (/^[=+\-@\t\r]/.test(safe)) {
+    safe = `'${safe}`;
   }
-  return value;
+  // If value contains comma, quote, or newline, wrap in quotes
+  if (safe.includes(',') || safe.includes('"') || safe.includes('\n') || safe.includes('\r')) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
 }

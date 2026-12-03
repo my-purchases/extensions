@@ -3,6 +3,11 @@ import type { OrderItem } from '../types/order';
 /**
  * Export orders as tab-separated text for pasting into Google Sheets / Excel.
  */
+function sanitizeCell(value: string | undefined | null): string {
+  if (!value) return '';
+  return value.replace(/[\t\r\n]+/g, ' ');
+}
+
 export function exportToClipboard(orders: OrderItem[]): string {
   const headers = [
     'Order Date',
@@ -21,18 +26,18 @@ export function exportToClipboard(orders: OrderItem[]): string {
 
   const rows = orders.map((o) =>
     [
-      o.orderDate,
-      o.orderId,
-      o.title,
+      sanitizeCell(o.orderDate),
+      sanitizeCell(o.orderId),
+      sanitizeCell(o.title),
       String(o.quantity),
-      o.price,
-      o.currency,
-      o.status,
-      o.storeName,
-      o.productUrl,
-      o.imageUrl,
-      o.attributes,
-      o.tags.join('; '),
+      sanitizeCell(o.price),
+      sanitizeCell(o.currency),
+      sanitizeCell(o.status),
+      sanitizeCell(o.storeName),
+      sanitizeCell(o.productUrl),
+      sanitizeCell(o.imageUrl),
+      sanitizeCell(o.attributes),
+      sanitizeCell((o.tags ?? []).join('; ')),
     ].join('\t'),
   );
 

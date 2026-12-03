@@ -1,6 +1,6 @@
+import { ClipboardCopy, FileCode, FileJson, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { ExportFormat } from '@shared/messages';
-import { FileText, FileJson, FileCode, ClipboardCopy } from 'lucide-react';
+import type { ExportFormat } from '../../messages';
 
 interface ExportPanelProps {
   onExport: (format: ExportFormat) => void;

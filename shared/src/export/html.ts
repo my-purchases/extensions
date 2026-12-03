@@ -5,22 +5,25 @@ import type { OrderItem } from '../types/order';
  */
 export function exportToHtml(orders: OrderItem[]): string {
   const rows = orders
-    .map(
-      (o) => `    <tr>
+    .map((o) => {
+      const img = safeUrl(o.imageUrl);
+      const productUrl = safeUrl(o.productUrl);
+      const storeUrl = safeUrl(o.storePageUrl);
+      return `    <tr>
       <td>${esc(o.orderDate)}</td>
       <td>${esc(o.orderId)}</td>
       <td>
-        ${o.imageUrl ? `<img src="${esc(o.imageUrl)}" alt="" width="48" height="48" style="vertical-align:middle;margin-right:8px;">` : ''}
-        ${o.productUrl ? `<a href="${esc(o.productUrl)}" target="_blank">${esc(o.title)}</a>` : esc(o.title)}
+        ${img ? `<img src="${esc(img)}" alt="" width="48" height="48" style="vertical-align:middle;margin-right:8px;">` : ''}
+        ${productUrl ? `<a href="${esc(productUrl)}" target="_blank" rel="noopener noreferrer">${esc(o.title)}</a>` : esc(o.title)}
       </td>
       <td>${o.quantity}</td>
       <td>${esc(o.price)}</td>
       <td>${esc(o.status)}</td>
-      <td>${o.storePageUrl ? `<a href="${esc(o.storePageUrl)}" target="_blank">${esc(o.storeName)}</a>` : esc(o.storeName)}</td>
+      <td>${storeUrl ? `<a href="${esc(storeUrl)}" target="_blank" rel="noopener noreferrer">${esc(o.storeName)}</a>` : esc(o.storeName)}</td>
       <td>${esc(o.attributes)}</td>
-      <td>${esc(o.tags.join(', '))}</td>
-    </tr>`,
-    )
+      <td>${esc((o.tags ?? []).join(', '))}</td>
+    </tr>`;
+    })
     .join('\n');
 
   return `<!DOCTYPE html>
@@ -68,10 +71,24 @@ ${rows}
 </html>`;
 }
 
-function esc(str: string): string {
+function esc(str: string | undefined | null): string {
+  if (!str) return '';
   return str
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function safeUrl(url: string | undefined | null): string {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.href;
+    }
+  } catch {
+    // Invalid URL
+  }
+  return '';
 }

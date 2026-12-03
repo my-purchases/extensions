@@ -1,12 +1,21 @@
 /**
- * Safari implementation of the BrowserAPI interface.
- * Safari MV3 supports the `chrome.*` namespace, so this is identical
- * to the Chrome adapter.
+ * Unified WebExtension implementation of BrowserAPI and StorageAdapter.
+ * Both Chromium (Chrome, Brave, Edge, Opera, Vivaldi) and Safari MV3
+ * support the `chrome.*` namespace.
  */
 
-import type { BrowserAPI, BrowserTab, TabQueryInfo, TabChangeInfo, Unsubscribe } from '@shared/browser/types';
+import type { StorageAdapter } from '../storage/orders';
+import type {
+  BrowserAPI,
+  BrowserTab,
+  TabChangeInfo,
+  TabQueryInfo,
+  Unsubscribe,
+} from './types';
 
-export class SafariBrowserAPI implements BrowserAPI {
+export class WebExtensionBrowserAPI implements BrowserAPI {
+  private readonly sessionFallback = new Map<string, unknown>();
+
   // ── Tabs ────────────────────────────────────────────────
 
   async queryTabs(queryInfo: TabQueryInfo): Promise<BrowserTab[]> {
@@ -30,7 +39,7 @@ export class SafariBrowserAPI implements BrowserAPI {
   ): Unsubscribe {
     const listener = (
       tabId: number,
-      changeInfo: chrome.tabs.TabChangeInfo,
+      changeInfo: chrome.tabs.OnUpdatedInfo,
     ) => {
       callback(tabId, changeInfo);
     };
@@ -59,13 +68,13 @@ export class SafariBrowserAPI implements BrowserAPI {
       message: unknown,
       sender: unknown,
       sendResponse: (response: unknown) => void,
-    ) => boolean | void,
+    ) => boolean | undefined,
   ): Unsubscribe {
     const listener = (
       message: unknown,
       sender: chrome.runtime.MessageSender,
-      sendResponse: (response: unknown) => void,
-    ): boolean | void => {
+      sendResponse: (response?: unknown) => void,
+    ): boolean | undefined => {
       return callback(message, sender, sendResponse);
     };
     chrome.runtime.onMessage.addListener(listener);
@@ -80,9 +89,50 @@ export class SafariBrowserAPI implements BrowserAPI {
     return () => chrome.storage.onChanged.removeListener(listener);
   }
 
-  // ── Lifecycle ─────────────────────────────────────────────
+  // ── Session storage ─────────────────────────────────────
+
+  async getSessionValue<T>(key: string): Promise<T | undefined> {
+    const sessionArea = chrome.storage?.session;
+    if (sessionArea) {
+      try {
+        const result = await sessionArea.get(key);
+        return result[key] as T | undefined;
+      } catch {
+        // Fallback if session storage is unavailable in this browser/context
+      }
+    }
+    return this.sessionFallback.get(key) as T | undefined;
+  }
+
+  async setSessionValue<T>(key: string, value: T): Promise<void> {
+    this.sessionFallback.set(key, value);
+    const sessionArea = chrome.storage?.session;
+    if (sessionArea) {
+      try {
+        await sessionArea.set({ [key]: value });
+      } catch {
+        // Fallback already updated
+      }
+    }
+  }
+
+  // ── Lifecycle ───────────────────────────────────────────
 
   onInstalled(callback: (details: { reason: string }) => void): void {
     chrome.runtime.onInstalled.addListener(callback);
+  }
+}
+
+export class WebExtensionStorageAdapter implements StorageAdapter {
+  async get(key: string): Promise<Record<string, unknown>> {
+    return chrome.storage.local.get(key);
+  }
+
+  async set(items: Record<string, unknown>): Promise<void> {
+    await chrome.storage.local.set(items);
+  }
+
+  async remove(key: string): Promise<void> {
+    await chrome.storage.local.remove(key);
   }
 }

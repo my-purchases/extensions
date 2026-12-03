@@ -1,4 +1,4 @@
-import type { OrderItem } from '@shared/types/order';
+import type { OrderItem } from '../../types/order';
 import { OrderCard } from './OrderCard';
 
 interface OrderListProps {

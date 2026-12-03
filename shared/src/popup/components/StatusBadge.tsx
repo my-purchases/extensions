@@ -1,6 +1,6 @@
-import { useTranslation } from 'react-i18next';
-import type { CollectionStatus } from '@shared/types/order';
 import { Wifi, WifiOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { CollectionStatus } from '../../types/order';
 
 interface StatusBadgeProps {
   status: CollectionStatus | null;
@@ -20,11 +20,7 @@ export function StatusBadge({ status, orderCount }: StatusBadgeProps) {
             ? 'bg-green-500/20 text-green-200'
             : 'bg-white/10 text-blue-200'
         }`}
-        title={
-          isActive
-            ? t('statusBadge.activeTitle')
-            : t('statusBadge.idleTitle')
-        }
+        title={isActive ? t('statusBadge.activeTitle') : t('statusBadge.idleTitle')}
       >
         {isActive ? <Wifi size={10} /> : <WifiOff size={10} />}
         {isActive ? t('statusBadge.active') : t('statusBadge.idle')}

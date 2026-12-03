@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "My Purchases Collector",
   "description": "Automatically collect and export your AliExpress, Temu, Allegro, and Amazon orders to CSV, JSON, HTML, or clipboard.",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

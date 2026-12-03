@@ -1,7 +1,6 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { OrderFilters } from '@shared/messages';
 import { Search, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { OrderFilters } from '../../messages';
 
 interface FilterBarProps {
   filters: OrderFilters;
@@ -19,7 +18,6 @@ const STATUS_FILTERS: { value: string | undefined; key: string }[] = [
 
 export function FilterBar({ filters, onChange }: FilterBarProps) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
   const hasFilters = !!(filters.search || filters.status || filters.dateFrom || filters.dateTo);
 
   return (

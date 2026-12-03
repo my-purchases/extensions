@@ -4,22 +4,32 @@ on:
   push:
     branches: [master]
     paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'biome.json'
+      - 'vitest.config.ts'
+      - 'scripts/**'
       - 'shared/**'
       - 'chrome/**'
       - 'safari/**'
   pull_request:
     branches: [master]
     paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'biome.json'
+      - 'vitest.config.ts'
+      - 'scripts/**'
       - 'shared/**'
       - 'chrome/**'
       - 'safari/**'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-chrome:
+  verify-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,106 +38,32 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            shared/package-lock.json
-            chrome/package-lock.json
+          cache-dependency-path: package-lock.json
 
-      - name: Install shared dependencies
+      - name: Install dependencies
         run: npm ci
-        working-directory: shared
 
-      - name: Install Chrome dependencies
-        run: npm ci
-        working-directory: chrome
+      - name: Lint
+        run: npm run lint
 
-      - name: Typecheck shared
-        run: npx tsc --noEmit
-        working-directory: shared
+      - name: Typecheck
+        run: npm run typecheck
 
-      - name: Typecheck Chrome
-        run: npx tsc --noEmit
-        working-directory: chrome
+      - name: Run tests
+        run: npm test
 
-      - name: Build Chrome extension
+      - name: Build Chrome (Chromium) & Safari extensions
         run: npm run build
-        working-directory: chrome
 
-      - name: Create Chrome extension zip
-        working-directory: chrome
-        run: |
-          cd dist
-          zip -r ../my-purchases-collector-chrome-${{ github.sha }}.zip .
+      - name: Create release archives
+        run: npm run pack
 
       - uses: actions/upload-artifact@v4
         with:
-          name: my-purchases-collector-chrome
-          path: chrome/my-purchases-collector-chrome-*.zip
-
-  build-safari:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            shared/package-lock.json
-            safari/package-lock.json
-
-      - name: Install shared dependencies
-        run: npm ci
-        working-directory: shared
-
-      - name: Install Safari dependencies
-        run: npm ci
-        working-directory: safari
-
-      - name: Typecheck shared
-        run: npx tsc --noEmit
-        working-directory: shared
-
-      - name: Typecheck Safari
-        run: npx tsc --noEmit
-        working-directory: safari
-
-      - name: Build Safari extension
-        run: node build.mjs
-        working-directory: safari
-
-      - name: Create Safari extension zip
-        working-directory: safari
-        run: |
-          cd dist
-          zip -r ../my-purchases-collector-safari-${{ github.sha }}.zip .
+          name: my-purchases-collector-chromium
+          path: release/my-purchases-collector-chromium-*.zip
 
       - uses: actions/upload-artifact@v4
         with:
           name: my-purchases-collector-safari
-          path: safari/my-purchases-collector-safari-*.zip
-
-  release:
-    needs: [build-chrome, build-safari]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: my-purchases-collector-chrome
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: my-purchases-collector-safari
-
-      - name: Rename zips for release
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          VERSION="${TAG#v}"
-          mv my-purchases-collector-chrome-*.zip "my-purchases-collector-chrome-${VERSION}.zip"
-          mv my-purchases-collector-safari-*.zip "my-purchases-collector-safari-${VERSION}.zip"
-
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: my-purchases-collector-*.zip
-          generate_release_notes: true
+          path: release/my-purchases-collector-safari-*.zip

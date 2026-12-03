@@ -1,0 +1,9 @@
+{
+  "name": "my-purchases-screenshots",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "puppeteer": "^24.39.1"
+  }
+}

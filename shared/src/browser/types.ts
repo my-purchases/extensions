@@ -79,6 +79,16 @@ export interface BrowserAPI {
    */
   onStorageChanged(callback: () => void): Unsubscribe;
 
+  // ── Session storage ─────────────────────────────────────
+  /**
+   * Read a value from session-scoped extension storage (survives MV3 SW sleep).
+   */
+  getSessionValue<T>(key: string): Promise<T | undefined>;
+  /**
+   * Write a value to session-scoped extension storage.
+   */
+  setSessionValue<T>(key: string, value: T): Promise<void>;
+
   // ── Lifecycle ─────────────────────────────────────────────
   /**
    * Register a callback for extension install/update events.

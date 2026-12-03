@@ -1,0 +1,189 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createBackgroundHandler } from '@shared/background/message-handler';
+import type { BrowserAPI, BrowserTab, TabChangeInfo, TabQueryInfo, Unsubscribe } from '@shared/browser/types';
+import { initStorage, type StorageAdapter } from '@shared/storage/orders';
+
+class MockStorageAdapter implements StorageAdapter {
+  private readonly store = new Map<string, unknown>();
+
+  async get(key: string): Promise<Record<string, unknown>> {
+    return { [key]: this.store.get(key) };
+  }
+
+  async set(items: Record<string, unknown>): Promise<void> {
+    for (const [k, v] of Object.entries(items)) {
+      this.store.set(k, v);
+    }
+  }
+
+  async remove(key: string): Promise<void> {
+    this.store.delete(key);
+  }
+}
+
+function createMockBrowserAPI(sessionStore = new Map<string, unknown>()): BrowserAPI {
+  return {
+    queryTabs: vi.fn(async (_q: TabQueryInfo): Promise<BrowserTab[]> => [
+      { id: 101, url: 'https://www.aliexpress.com/p/order/index.html', active: true },
+    ]),
+    createTab: vi.fn(async (url: string) => ({ id: 102, url, active: true })),
+    sendTabMessage: vi.fn(async () => ({ success: true })),
+    reloadTab: vi.fn(async () => {}),
+    onTabUpdated: vi.fn((_cb: (tabId: number, info: TabChangeInfo) => void): Unsubscribe => () => {}),
+    setBadgeText: vi.fn(async () => {}),
+    setBadgeBackgroundColor: vi.fn(async () => {}),
+    sendRuntimeMessage: vi.fn(async () => ({}) as never),
+    onRuntimeMessage: vi.fn(() => () => {}),
+    onStorageChanged: vi.fn(() => () => {}),
+    getSessionValue: async <T>(key: string) => sessionStore.get(key) as T | undefined,
+    setSessionValue: async <T>(key: string, value: T) => {
+      sessionStore.set(key, value);
+    },
+    onInstalled: vi.fn(),
+  };
+}
+
+describe('Background message handler', () => {
+  let sessionStore: Map<string, unknown>;
+  let api: BrowserAPI;
+
+  beforeEach(() => {
+    initStorage(new MockStorageAdapter());
+    sessionStore = new Map<string, unknown>();
+    api = createMockBrowserAPI(sessionStore);
+  });
+
+  it('routes raw API responses to provider parser and updates badge', async () => {
+    const handler = createBackgroundHandler(api);
+
+    const res = await handler.handleMessage({
+      type: 'ORDERS_CAPTURED',
+      orders: [],
+      _providerId: 'temu',
+      _rawApiResponse: {
+        view_orders: [
+          {
+            parent_order_sn: 'PO-1',
+            parent_order_time: 1717977600,
+            status_prompt: 'Completed',
+            price_desc: { currency: 'USD', display_amount: '12.99', display_amount_with_symbol: '$12.99' },
+            order_list: [
+              {
+                order_sn: 'S-1',
+                order_goods: { goods_name: 'Temu Gadget', goods_id: 10, sku_id: 20 },
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.orders).toHaveLength(1);
+      expect(res.orders?.[0].providerId).toBe('temu');
+    }
+    expect(api.setBadgeText).toHaveBeenCalledWith('1');
+  });
+
+  it('filters GET_ORDERS by providerId array, search, status, and date range', async () => {
+    const handler = createBackgroundHandler(api);
+
+    await handler.handleMessage({
+      type: 'ORDERS_CAPTURED',
+      _providerId: 'allegro-pl',
+      orders: [
+        {
+          id: 'pl-1',
+          orderId: 'pl-1',
+          orderLineId: 'pl-1',
+          productId: 'p1',
+          skuId: 's1',
+          title: 'Laptop Stand',
+          price: '50 PLN',
+          priceInfo: '50 PLN|50|00',
+          currency: 'PLN',
+          quantity: 1,
+          orderDate: '2026-02-01',
+          orderDateIso: '2026-02-01',
+          status: 'Completed',
+          storeName: 'TechShop',
+          storePageUrl: '',
+          productUrl: '',
+          imageUrl: '',
+          attributes: '',
+          timestamp: 1,
+          ignoreExport: false,
+          tags: [],
+          providerId: 'allegro-pl',
+        },
+        {
+          id: 'cz-1',
+          orderId: 'cz-1',
+          orderLineId: 'cz-1',
+          productId: 'p2',
+          skuId: 's2',
+          title: 'Mouse Pad',
+          price: '200 CZK',
+          priceInfo: '200 CZK|200|00',
+          currency: 'CZK',
+          quantity: 1,
+          orderDate: '2026-01-01',
+          orderDateIso: '2026-01-01',
+          status: 'In Transit',
+          storeName: 'OfficeCZ',
+          storePageUrl: '',
+          productUrl: '',
+          imageUrl: '',
+          attributes: '',
+          timestamp: 1,
+          ignoreExport: false,
+          tags: [],
+          providerId: 'allegro-cz',
+        },
+      ],
+    });
+
+    const filtered = await handler.handleMessage({
+      type: 'GET_ORDERS',
+      filters: {
+        providerId: ['allegro-pl', 'allegro-cz'],
+        search: 'laptop',
+        status: 'Completed',
+        dateFrom: '2026-01-15',
+      },
+    });
+
+    expect(filtered.success).toBe(true);
+    if (filtered.success) {
+      expect(filtered.orders).toHaveLength(1);
+      expect(filtered.orders?.[0].id).toBe('pl-1');
+    }
+  });
+
+  it('persists autoCollectState in session storage across MV3 service worker restarts', async () => {
+    const handler1 = createBackgroundHandler(api);
+
+    const startRes = await handler1.handleMessage({ type: 'START_AUTO_COLLECT' });
+    expect(startRes.success).toBe(true);
+
+    await handler1.handleMessage({
+      type: 'AUTO_COLLECT_PROGRESS',
+      page: 3,
+      totalOrders: 0,
+      done: false,
+    });
+
+    // Simulate MV3 Service Worker waking up in a fresh instance with the same session storage
+    const handler2 = createBackgroundHandler(createMockBrowserAPI(sessionStore));
+    const statusRes = await handler2.handleMessage({ type: 'AUTO_COLLECT_STATUS' });
+
+    expect(statusRes.success).toBe(true);
+    if (statusRes.success) {
+      expect(statusRes.autoCollect).toMatchObject({
+        isRunning: true,
+        currentPage: 3,
+      });
+    }
+  });
+});

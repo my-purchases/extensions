@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '@shared/i18n';
 import { Globe } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SUPPORTED_LANGUAGES, type SupportedLanguage } from '../../i18n';
 
 export function LanguageSelector() {
   const { i18n, t } = useTranslation();
@@ -9,7 +9,6 @@ export function LanguageSelector() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const currentLang = (i18n.language?.split('-')[0] ?? 'en') as SupportedLanguage;
-  const displayLang = SUPPORTED_LANGUAGES[currentLang] ?? SUPPORTED_LANGUAGES.en;
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -38,7 +37,8 @@ export function LanguageSelector() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50 max-h-64 overflow-y-auto"
+        <div
+          className="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50 max-h-64 overflow-y-auto"
           style={{ minWidth: '140px' }}
         >
           {Object.entries(SUPPORTED_LANGUAGES).map(([code, name]) => (

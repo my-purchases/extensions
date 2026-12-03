@@ -22,8 +22,8 @@ import { parseTemuApiResponse } from '../providers/temu/parser';
 import { parseAllegroApiResponse } from '../providers/allegro/parser';
 import {
   AMAZON_ORDER_PATTERNS,
+  STORAGE_KEY_AUTO_COLLECT,
   TEMU_ORDER_PATTERNS,
-  ALLEGRO_ORDER_PATTERNS,
 } from '../constants';
 
 import {
@@ -60,14 +60,31 @@ export interface BackgroundHandler {
 
 // ─── Factory ────────────────────────────────────────────────
 
-export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
-  // ── Auto-collect state (mutable, service-worker-scoped) ───
+const DEFAULT_AUTO_COLLECT_STATE: AutoCollectState = {
+  isRunning: false,
+  currentPage: 0,
+  totalOrders: 0,
+};
 
-  let autoCollectState: AutoCollectState = {
-    isRunning: false,
-    currentPage: 0,
-    totalOrders: 0,
-  };
+export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
+  // ── Auto-collect state (cached in-memory, persisted in session storage) ───
+
+  let autoCollectState: AutoCollectState | null = null;
+
+  async function loadAutoCollectState(): Promise<AutoCollectState> {
+    if (autoCollectState) {
+      return autoCollectState;
+    }
+    const stored = await api.getSessionValue<AutoCollectState>(STORAGE_KEY_AUTO_COLLECT);
+    autoCollectState = stored ?? { ...DEFAULT_AUTO_COLLECT_STATE };
+    return autoCollectState;
+  }
+
+  async function saveAutoCollectState(next: AutoCollectState): Promise<AutoCollectState> {
+    autoCollectState = next;
+    await api.setSessionValue(STORAGE_KEY_AUTO_COLLECT, next);
+    return next;
+  }
 
   // ── Helpers ───────────────────────────────────────────────
 
@@ -198,8 +215,12 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
         });
 
         // Update auto-collect state with current total
-        if (autoCollectState.isRunning) {
-          autoCollectState.totalOrders = allOrders.length;
+        const currentAutoCollect = await loadAutoCollectState();
+        if (currentAutoCollect.isRunning) {
+          await saveAutoCollectState({
+            ...currentAutoCollect,
+            totalOrders: allOrders.length,
+          });
         }
 
         console.debug(LOG_PREFIX, `Merged: ${addedCount} new, ${allOrders.length} total`);
@@ -333,27 +354,27 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
 
         try {
           await api.sendTabMessage(tab.id, { type: 'START_AUTO_COLLECT' });
-          autoCollectState = {
+          const nextState = await saveAutoCollectState({
             isRunning: true,
             currentPage: 0,
             totalOrders: (await getOrders()).length,
-          };
-          return { success: true, autoCollect: autoCollectState };
+          });
+          return { success: true, autoCollect: nextState };
         } catch {
           // Content script not active (e.g. extension was reloaded) — reload tab and retry
           try {
-            console.log(
+            console.debug(
               LOG_PREFIX,
               'Content script not responding, reloading tab...',
             );
             await reloadTabAndWait(tab.id);
             await api.sendTabMessage(tab.id, { type: 'START_AUTO_COLLECT' });
-            autoCollectState = {
+            const nextState = await saveAutoCollectState({
               isRunning: true,
               currentPage: 0,
               totalOrders: (await getOrders()).length,
-            };
-            return { success: true, autoCollect: autoCollectState };
+            });
+            return { success: true, autoCollect: nextState };
           } catch (retryErr) {
             return {
               success: false,
@@ -372,24 +393,29 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
             // Tab might have closed
           }
         }
-        autoCollectState.isRunning = false;
-        return { success: true, autoCollect: autoCollectState };
+        const current = await loadAutoCollectState();
+        const nextState = await saveAutoCollectState({
+          ...current,
+          isRunning: false,
+        });
+        return { success: true, autoCollect: nextState };
       }
 
       case 'AUTO_COLLECT_STATUS': {
-        return { success: true, autoCollect: autoCollectState };
+        const current = await loadAutoCollectState();
+        return { success: true, autoCollect: { ...current } };
       }
 
       case 'AUTO_COLLECT_PROGRESS': {
         // Received from isolated-world content script
         const allOrders = await getOrders();
-        autoCollectState = {
+        const nextState = await saveAutoCollectState({
           isRunning: !message.done,
           currentPage: message.page,
           totalOrders: allOrders.length,
           error: message.error,
-        };
-        return { success: true, autoCollect: autoCollectState };
+        });
+        return { success: true, autoCollect: nextState };
       }
 
       default:
@@ -416,6 +442,6 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
   return {
     handleMessage,
     onInstalled,
-    getAutoCollectState: () => ({ ...autoCollectState }),
+    getAutoCollectState: () => ({ ...(autoCollectState ?? DEFAULT_AUTO_COLLECT_STATE) }),
   };
 }

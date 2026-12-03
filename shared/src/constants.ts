@@ -7,6 +7,9 @@ export const STORAGE_KEY_STATUS = 'mpc_status';
 /** Storage key for user settings */
 export const STORAGE_KEY_SETTINGS = 'mpc_settings';
 
+/** Storage key for auto-collect state in session storage */
+export const STORAGE_KEY_AUTO_COLLECT = 'mpc_auto_collect';
+
 // ─── AliExpress ─────────────────────────────────────────────
 
 /** AliExpress order page URL patterns */

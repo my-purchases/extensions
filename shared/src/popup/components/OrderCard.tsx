@@ -1,6 +1,6 @@
+import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { OrderItem } from '@shared/types/order';
-import { ExternalLink, Package } from 'lucide-react';
+import type { OrderItem } from '../../types/order';
 
 interface OrderCardProps {
   order: OrderItem;
@@ -8,12 +8,12 @@ interface OrderCardProps {
 
 /** Map English status values from order data to translation keys */
 const STATUS_TRANSLATION_KEYS: Record<string, string> = {
-  'Completed': 'orderStatus.completed',
+  Completed: 'orderStatus.completed',
   'Awaiting delivery': 'orderStatus.awaitingDelivery',
   'In Transit': 'orderStatus.inTransit',
-  'Processing': 'orderStatus.processing',
-  'Expired': 'orderStatus.expired',
-  'Cancelled': 'orderStatus.cancelled',
+  Processing: 'orderStatus.processing',
+  Expired: 'orderStatus.expired',
+  Cancelled: 'orderStatus.cancelled',
 };
 
 export function OrderCard({ order }: OrderCardProps) {
