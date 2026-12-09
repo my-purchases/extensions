@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { WebExtensionBrowserAPI } from '../browser/webextension-adapter';
 import type { AutoCollectState, ExportFormat, OrderFilters, RuntimeMessage, RuntimeResponse } from '../messages';
+import { isOlxHost } from '../providers/olx/interceptor';
 import type { CollectionStatus, OrderItem } from '../types/order';
 import { ExportPanel } from './components/ExportPanel';
 import { FilterBar } from './components/FilterBar';
@@ -10,7 +11,7 @@ import { LanguageSelector } from './components/LanguageSelector';
 import { OrderList } from './components/OrderList';
 import { StatusBadge } from './components/StatusBadge';
 
-type ProviderTab = 'all' | 'aliexpress' | 'temu' | 'allegro' | 'amazon';
+type ProviderTab = 'all' | 'aliexpress' | 'temu' | 'allegro' | 'amazon' | 'olx';
 
 const PROVIDER_TAB_KEYS: Record<ProviderTab, string> = {
   all: 'tabs.all',
@@ -18,6 +19,7 @@ const PROVIDER_TAB_KEYS: Record<ProviderTab, string> = {
   temu: 'tabs.temu',
   allegro: 'tabs.allegro',
   amazon: 'tabs.amazon',
+  olx: 'tabs.olx',
 };
 
 const browserAPI = new WebExtensionBrowserAPI();
@@ -28,10 +30,30 @@ function sendMessage(message: RuntimeMessage): Promise<RuntimeResponse> {
 
 function getExtensionVersion(): string {
   try {
-    return chrome.runtime?.getManifest?.().version ?? '1.0.0';
+    return chrome.runtime?.getManifest?.().version ?? '1.1.0';
   } catch {
-    return '1.0.0';
+    return '1.1.0';
   }
+}
+
+const OLX_DOMAIN_BY_LANG: Record<string, string> = {
+  pl: 'olx.pl',
+  ro: 'olx.ro',
+  uk: 'olx.ua',
+  bg: 'olx.bg',
+  pt: 'olx.pt',
+  kk: 'olx.kz',
+};
+
+function getOlxOrdersUrl(uiLanguage?: string): string {
+  const candidates = [uiLanguage, typeof navigator !== 'undefined' ? navigator.language : undefined];
+  for (const lang of candidates) {
+    const code = lang?.split('-')[0]?.toLowerCase();
+    if (code && OLX_DOMAIN_BY_LANG[code]) {
+      return `https://www.${OLX_DOMAIN_BY_LANG[code]}/myaccount/delivery/buyer/?my_ads=1`;
+    }
+  }
+  return 'https://www.olx.pl/myaccount/delivery/buyer/?my_ads=1';
 }
 
 function detectProviderTabFromUrl(url: string): ProviderTab | null {
@@ -40,6 +62,7 @@ function detectProviderTabFromUrl(url: string): ProviderTab | null {
     if (hostname.includes('aliexpress.com')) return 'aliexpress';
     if (hostname.includes('temu.com')) return 'temu';
     if (hostname.includes('allegro.pl') || hostname.includes('allegro.cz')) return 'allegro';
+    if (isOlxHost(hostname)) return 'olx';
     if (hostname.includes('amazon.')) return 'amazon';
   } catch {
     // Invalid URL, ignore
@@ -48,7 +71,7 @@ function detectProviderTabFromUrl(url: string): ProviderTab | null {
 }
 
 export default function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [status, setStatus] = useState<CollectionStatus | null>(null);
   const [filters, setFilters] = useState<OrderFilters>({});
@@ -226,6 +249,8 @@ export default function App() {
       browserAPI.createTab('https://allegro.pl/moje-allegro/zakupy/kupione');
     } else if (providerTab === 'amazon') {
       browserAPI.createTab('https://www.amazon.com/gp/css/order-history');
+    } else if (providerTab === 'olx') {
+      browserAPI.createTab(getOlxOrdersUrl(i18n.language));
     } else {
       browserAPI.createTab('https://www.aliexpress.com/p/order/index.html');
     }
@@ -265,6 +290,8 @@ export default function App() {
         return t('empty.instructionsAliexpress');
       case 'amazon':
         return t('empty.instructionsAmazon');
+      case 'olx':
+        return t('empty.instructionsOlx');
       default:
         return t('empty.instructionsAll');
     }
@@ -278,6 +305,8 @@ export default function App() {
         return t('empty.goToAllegro');
       case 'amazon':
         return t('empty.goToAmazon');
+      case 'olx':
+        return t('empty.goToOlx');
       default:
         return t('empty.goToAliexpress');
     }
@@ -299,11 +328,11 @@ export default function App() {
 
       {/* Provider tabs */}
       <div className="flex bg-white border-b border-gray-200">
-        {(['all', 'aliexpress', 'temu', 'allegro', 'amazon'] as ProviderTab[]).map((tab) => (
+        {(['all', 'aliexpress', 'temu', 'allegro', 'amazon', 'olx'] as ProviderTab[]).map((tab) => (
           <button
             key={tab}
             onClick={() => setProviderTab(tab)}
-            className={`flex-1 px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex-1 px-1.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
               providerTab === tab
                 ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
                 : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'

@@ -42,7 +42,7 @@ export interface OrderItem {
 }
 
 /** Supported provider IDs */
-export type ProviderId = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon';
+export type ProviderId = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'olx';
 
 /** Collection status per provider */
 export interface CollectionStatus {

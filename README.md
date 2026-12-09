@@ -1,6 +1,6 @@
 # My Purchases Collector — Browser Extensions
 
-Monorepo for the **My Purchases Collector** browser extensions (v1.0.0), supporting:
+Monorepo for the **My Purchases Collector** browser extensions (v1.1.0), supporting:
 
 - **All Chromium-based desktop browsers** (`chrome/`): Google Chrome, Brave, Microsoft Edge, Opera, Vivaldi, Arc (Manifest V3, distributed via Chrome Web Store or `chrome://extensions` / `brave://extensions`).
 - **Safari** (`safari/`): Safari Web Extension (Manifest V3 + Xcode wrapper).
@@ -29,10 +29,10 @@ npm run screenshots
 
 ## Release Artifacts
 
-`npm run pack` validates both `dist/` folders (matching `1.0.0` version, compiled CSS present, zero `.map` files in `chrome/dist/`) and outputs:
+`npm run pack` validates both `dist/` folders (matching `1.1.0` version, compiled CSS present, zero `.map` files in `chrome/dist/`) and outputs:
 
-- `release/my-purchases-collector-chromium-1.0.0.zip`
-- `release/my-purchases-collector-safari-1.0.0.zip`
+- `release/my-purchases-collector-chromium-1.1.0.zip`
+- `release/my-purchases-collector-safari-1.1.0.zip`
 
 ## License
 

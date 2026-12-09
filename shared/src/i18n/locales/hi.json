@@ -7,7 +7,8 @@
     "aliexpress": "AliExpress",
     "temu": "Temu",
     "allegro": "Allegro",
-    "amazon": "Amazon"
+    "amazon": "Amazon",
+    "olx": "OLX"
   },
   "actions": {
     "openOrders": "ऑर्डर खोलें",
@@ -31,11 +32,13 @@
     "instructionsAllegro": "अपना Allegro ऑर्डर पेज (allegro.pl या allegro.cz) खोलें और ब्राउज़ करें। ऑर्डर स्वचालित रूप से कैप्चर किए जाएंगे।",
     "instructionsAliexpress": "अपना AliExpress ऑर्डर पेज खोलें और ब्राउज़ करें। ऑर्डर स्वचालित रूप से कैप्चर किए जाएंगे।",
     "instructionsAmazon": "अपना Amazon ऑर्डर पेज खोलें और ब्राउज़ करें। ऑर्डर स्वचालित रूप से कैप्चर किए जाएंगे।",
-    "instructionsAll": "अपना AliExpress, Temu, Allegro या Amazon ऑर्डर पेज खोलें और ब्राउज़ करें। ऑर्डर स्वचालित रूप से कैप्चर किए जाएंगे।",
+    "instructionsAll": "अपना AliExpress, Temu, Allegro, Amazon या OLX ऑर्डर पेज खोलें और ब्राउज़ करें। ऑर्डर स्वचालित रूप से कैप्चर किए जाएंगे।",
     "goToTemu": "Temu ऑर्डर पर जाएं",
     "goToAllegro": "Allegro ऑर्डर पर जाएं",
     "goToAliexpress": "AliExpress ऑर्डर पर जाएं",
-    "goToAmazon": "Amazon ऑर्डर पर जाएं"
+    "goToAmazon": "Amazon ऑर्डर पर जाएं",
+    "instructionsOlx": "अपना OLX Europe खरीदारी पेज (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) खोलें और ब्राउज़ करें। ऑर्डर स्वचालित रूप से कैप्चर किए जाएंगे।",
+    "goToOlx": "OLX ऑर्डर पर जाएं"
   },
   "loading": "लोड हो रहा है...",
   "footer": "मेरी खरीदारी कलेक्टर v{{version}}",

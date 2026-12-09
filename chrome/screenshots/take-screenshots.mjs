@@ -308,6 +308,56 @@ function createMockOrders() {
       tags: [],
       providerId: 'allegro-pl',
     },
+
+    // ── OLX Europe ──
+    {
+      id: 'olx-7acf9870-96f4-4fed-d6bc-149f91612e40-1038895091',
+      orderId: 'AUT6IWCLSA',
+      orderLineId: '7acf9870-96f4-4fed-d6bc-149f91612e40-0',
+      productId: '1038895091',
+      skuId: '1038895091',
+      title: 'Morcheeba 4 CD Original Album Collection',
+      price: '75.00 PLN',
+      priceInfo: '75.00 PLN|75|00',
+      currency: 'PLN',
+      quantity: 1,
+      orderDate: 'Nov 18, 2025',
+      orderDateIso: '2025-11-18',
+      status: 'Completed',
+      storeName: 'Sample Media Store',
+      storePageUrl: 'https://www.olx.pl',
+      productUrl: 'https://www.olx.pl/d/oferta/sample-cd-ID18j64r.html',
+      imageUrl: '',
+      attributes: 'InPost Paczkomat® 24/7',
+      timestamp: new Date('2025-11-18T12:19:35Z').getTime(),
+      ignoreExport: false,
+      tags: [],
+      providerId: 'olx',
+    },
+    {
+      id: 'olx-4fccf2fa-daa3-94f3-746d-4cc055c56f0d-1035766858',
+      orderId: 'KMYBK4K3YN',
+      orderLineId: '4fccf2fa-daa3-94f3-746d-4cc055c56f0d-0',
+      productId: '1035766858',
+      skuId: '1035766858',
+      title: 'Ballistix 32GB (2x16GB) DDR4 3200MHz CL16 RAM Kit',
+      price: '360.00 PLN',
+      priceInfo: '360.00 PLN|360|00',
+      currency: 'PLN',
+      quantity: 1,
+      orderDate: 'Nov 2, 2025',
+      orderDateIso: '2025-11-02',
+      status: 'Completed',
+      storeName: 'TechSeller',
+      storePageUrl: 'https://www.olx.pl',
+      productUrl: 'https://www.olx.pl/d/oferta/ram-kit-ID185Yh4.html',
+      imageUrl: '',
+      attributes: 'InPost Paczkomat® 24/7',
+      timestamp: new Date('2025-11-02T08:38:29Z').getTime(),
+      ignoreExport: false,
+      tags: [],
+      providerId: 'olx',
+    },
   ];
 }
 
@@ -315,7 +365,7 @@ function createMockStatus() {
   return {
     providerId: 'aliexpress',
     isCollecting: false,
-    ordersCollected: 11,
+    ordersCollected: 13,
     lastCollectedAt: new Date().toISOString(),
     error: null,
   };
@@ -680,6 +730,7 @@ function buildSmallPromoHTML() {
     <span class="platform-pill">Temu</span>
     <span class="platform-pill">Allegro</span>
     <span class="platform-pill">Amazon</span>
+    <span class="platform-pill">OLX</span>
   </div>
   <div class="formats">
     <span class="format">CSV</span>
@@ -819,13 +870,14 @@ function buildBannerHTML(popupScreenshotPath) {
       with One Click
     </div>
     <div class="subtitle">
-      Automatically capture orders from 4 platforms and export to CSV, JSON, HTML, or clipboard.
+      Automatically capture orders from 5 platforms and export to CSV, JSON, HTML, or clipboard.
     </div>
     <div class="platforms">
       <span class="platform-pill">AliExpress</span>
       <span class="platform-pill">Temu</span>
       <span class="platform-pill">Allegro</span>
       <span class="platform-pill">Amazon</span>
+      <span class="platform-pill">OLX</span>
     </div>
     <div class="features">
       <div class="feature"><span class="feature-dot"></span> 15 Languages</div>

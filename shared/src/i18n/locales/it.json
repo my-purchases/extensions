@@ -7,7 +7,8 @@
     "aliexpress": "AliExpress",
     "temu": "Temu",
     "allegro": "Allegro",
-    "amazon": "Amazon"
+    "amazon": "Amazon",
+    "olx": "OLX"
   },
   "actions": {
     "openOrders": "Apri Ordini",
@@ -31,11 +32,13 @@
     "instructionsAllegro": "Apri la pagina degli ordini Allegro (allegro.pl o allegro.cz) e sfogliali. Gli ordini verranno acquisiti automaticamente.",
     "instructionsAliexpress": "Apri la pagina degli ordini AliExpress e sfogliali. Gli ordini verranno acquisiti automaticamente.",
     "instructionsAmazon": "Apri la pagina degli ordini Amazon e sfogliali. Gli ordini verranno acquisiti automaticamente.",
-    "instructionsAll": "Apri la pagina degli ordini AliExpress, Temu, Allegro o Amazon e sfogliali. Gli ordini verranno acquisiti automaticamente.",
+    "instructionsAll": "Apri la pagina degli ordini AliExpress, Temu, Allegro, Amazon o OLX e sfogliali. Gli ordini verranno acquisiti automaticamente.",
     "goToTemu": "Vai agli Ordini Temu",
     "goToAllegro": "Vai agli Ordini Allegro",
     "goToAliexpress": "Vai agli Ordini AliExpress",
-    "goToAmazon": "Vai agli Ordini Amazon"
+    "goToAmazon": "Vai agli Ordini Amazon",
+    "instructionsOlx": "Apri la pagina degli acquisti OLX Europa (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) e sfogliali. Gli ordini verranno acquisiti automaticamente.",
+    "goToOlx": "Vai agli Ordini OLX"
   },
   "loading": "Caricamento...",
   "footer": "Raccoglitore Acquisti v{{version}}",

@@ -18,10 +18,12 @@ import type { RuntimeMessage, RuntimeResponse, AutoCollectState } from '../messa
 import type { OrderItem, ProviderId } from '../types/order';
 
 import { parseApiResponse } from '../providers/aliexpress/parser';
-import { parseTemuApiResponse } from '../providers/temu/parser';
 import { parseAllegroApiResponse } from '../providers/allegro/parser';
+import { parseOlxApiResponse } from '../providers/olx/parser';
+import { parseTemuApiResponse } from '../providers/temu/parser';
 import {
   AMAZON_ORDER_PATTERNS,
+  OLX_ORDER_PATTERNS,
   STORAGE_KEY_AUTO_COLLECT,
   TEMU_ORDER_PATTERNS,
 } from '../constants';
@@ -112,56 +114,31 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
   }
 
   /**
-   * Find an open tab showing an orders page (AliExpress, Temu, Allegro, or Amazon).
+   * Find an open tab showing an orders page (AliExpress, Temu, Allegro, Amazon, or OLX).
+   * Prefers an active tab across all supported providers before falling back to any open tab.
    */
   async function findOrderTab(): Promise<BrowserTab | undefined> {
-    // Try AliExpress first
-    const aliTabs = await api.queryTabs({
-      url: '*://*.aliexpress.com/p/order/*',
-    });
-    if (aliTabs.length > 0) {
-      return aliTabs.find((t) => t.active) ?? aliTabs[0];
-    }
+    const tabGroups = await Promise.all([
+      api.queryTabs({ url: '*://*.aliexpress.com/p/order/*' }),
+      api.queryTabs({ url: TEMU_ORDER_PATTERNS as unknown as string[] }),
+      api.queryTabs({
+        url: [
+          '*://*.allegro.pl/moje-allegro/zakupy/kupione*',
+          '*://*.allegro.pl/moje-allegro/zakupy/*',
+        ],
+      }),
+      api.queryTabs({
+        url: [
+          '*://*.allegro.cz/moje-allegro/nakupy/historie-nakupu*',
+          '*://*.allegro.cz/moje-allegro/nakupy/*',
+        ],
+      }),
+      api.queryTabs({ url: AMAZON_ORDER_PATTERNS as unknown as string[] }),
+      api.queryTabs({ url: OLX_ORDER_PATTERNS as unknown as string[] }),
+    ]);
 
-    // Try Temu
-    const temuTabs = await api.queryTabs({
-      url: TEMU_ORDER_PATTERNS as unknown as string[],
-    });
-    if (temuTabs.length > 0) {
-      return temuTabs.find((t) => t.active) ?? temuTabs[0];
-    }
-
-    // Try Allegro PL
-    const allegroPLTabs = await api.queryTabs({
-      url: [
-        '*://*.allegro.pl/moje-allegro/zakupy/kupione*',
-        '*://*.allegro.pl/moje-allegro/zakupy/*',
-      ],
-    });
-    if (allegroPLTabs.length > 0) {
-      return allegroPLTabs.find((t) => t.active) ?? allegroPLTabs[0];
-    }
-
-    // Try Allegro CZ
-    const allegroCZTabs = await api.queryTabs({
-      url: [
-        '*://*.allegro.cz/moje-allegro/nakupy/historie-nakupu*',
-        '*://*.allegro.cz/moje-allegro/nakupy/*',
-      ],
-    });
-    if (allegroCZTabs.length > 0) {
-      return allegroCZTabs.find((t) => t.active) ?? allegroCZTabs[0];
-    }
-
-    // Try Amazon (all marketplaces)
-    const amazonTabs = await api.queryTabs({
-      url: AMAZON_ORDER_PATTERNS as unknown as string[],
-    });
-    if (amazonTabs.length > 0) {
-      return amazonTabs.find((t) => t.active) ?? amazonTabs[0];
-    }
-
-    return undefined;
+    const allTabs = tabGroups.flat();
+    return allTabs.find((t) => t.active) ?? allTabs[0];
   }
 
   // ── Message handler ───────────────────────────────────────
@@ -184,6 +161,8 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
               message._rawApiResponse,
               providerId as ProviderId,
             );
+          } else if (providerId === 'olx') {
+            parsed = parseOlxApiResponse(message._rawApiResponse);
           } else if (providerId === 'amazon') {
             // Amazon orders are parsed in the content script (DOMParser unavailable in SW).
             // They arrive as pre-parsed OrderItem[] in message.orders — nothing to do here.
@@ -348,7 +327,7 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
           return {
             success: false,
             error:
-              'No orders page found. Open the AliExpress, Temu, Allegro, or Amazon orders page first.',
+              'No orders page found. Open the AliExpress, Temu, Allegro, Amazon, or OLX orders page first.',
           };
         }
 

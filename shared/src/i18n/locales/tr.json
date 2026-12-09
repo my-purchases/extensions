@@ -7,7 +7,8 @@
     "aliexpress": "AliExpress",
     "temu": "Temu",
     "allegro": "Allegro",
-    "amazon": "Amazon"
+    "amazon": "Amazon",
+    "olx": "OLX"
   },
   "actions": {
     "openOrders": "Siparişleri Aç",
@@ -31,11 +32,13 @@
     "instructionsAllegro": "Allegro sipariş sayfanızı (allegro.pl veya allegro.cz) açın ve göz atın. Siparişler otomatik olarak yakalanacaktır.",
     "instructionsAliexpress": "AliExpress sipariş sayfanızı açın ve göz atın. Siparişler otomatik olarak yakalanacaktır.",
     "instructionsAmazon": "Amazon sipariş sayfanızı açın ve göz atın. Siparişler otomatik olarak yakalanacaktır.",
-    "instructionsAll": "AliExpress, Temu, Allegro veya Amazon sipariş sayfanızı açın ve göz atın. Siparişler otomatik olarak yakalanacaktır.",
+    "instructionsAll": "AliExpress, Temu, Allegro, Amazon veya OLX sipariş sayfanızı açın ve göz atın. Siparişler otomatik olarak yakalanacaktır.",
     "goToTemu": "Temu Siparişlerine Git",
     "goToAllegro": "Allegro Siparişlerine Git",
     "goToAliexpress": "AliExpress Siparişlerine Git",
-    "goToAmazon": "Amazon Siparişlerine Git"
+    "goToAmazon": "Amazon Siparişlerine Git",
+    "instructionsOlx": "OLX Europe satın alma sayfanızı (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) açın ve göz atın. Siparişler otomatik olarak yakalanacaktır.",
+    "goToOlx": "OLX Siparişlerine Git"
   },
   "loading": "Yükleniyor...",
   "footer": "Satın Alma Toplayıcı v{{version}}",

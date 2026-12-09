@@ -186,4 +186,64 @@ describe('Background message handler', () => {
       });
     }
   });
+
+  it('routes OLX raw API responses and prefers an active OLX tab in findOrderTab', async () => {
+    const multiTabApi = createMockBrowserAPI(sessionStore);
+    multiTabApi.queryTabs = vi.fn(async (query: TabQueryInfo): Promise<BrowserTab[]> => {
+      const urls = Array.isArray(query.url) ? query.url : [query.url ?? ''];
+      if (urls.some((u) => u.includes('aliexpress.com'))) {
+        return [{ id: 101, url: 'https://www.aliexpress.com/p/order/index.html', active: false }];
+      }
+      if (urls.some((u) => u.includes('olx.pl'))) {
+        return [{ id: 202, url: 'https://www.olx.pl/myaccount/delivery/buyer/?my_ads=1', active: true }];
+      }
+      return [];
+    });
+
+    const handler = createBackgroundHandler(multiTabApi);
+
+    const captureRes = await handler.handleMessage({
+      type: 'ORDERS_CAPTURED',
+      orders: [],
+      _providerId: 'olx',
+      _rawApiResponse: {
+        data: {
+          entries: [
+            {
+              id: 'olx-uuid-1',
+              shortId: 'AUT6IWCLSA',
+              createdAt: '2025-11-18T12:19:35Z',
+              status: { name: 'SAFE_DEAL_PAYOUT_REQUESTED', type: 'SUCCESSFUL' },
+              items: {
+                entries: [
+                  {
+                    item: { id: '1038895091', title: 'Morcheeba CD', price: { amount: 7500, currency: 'PLN' } },
+                    quantity: 1,
+                    totalPrice: { amount: 7500, currency: 'PLN' },
+                  },
+                ],
+              },
+              seller: { username: 'SellerPL' },
+            },
+          ],
+          total: 1,
+        },
+      },
+    });
+
+    expect(captureRes.success).toBe(true);
+    if (captureRes.success) {
+      expect(captureRes.orders).toHaveLength(1);
+      expect(captureRes.orders?.[0]).toMatchObject({
+        orderId: 'AUT6IWCLSA',
+        price: '75.00 PLN',
+        providerId: 'olx',
+      });
+    }
+    expect(multiTabApi.setBadgeText).toHaveBeenCalledWith('1');
+
+    const startRes = await handler.handleMessage({ type: 'START_AUTO_COLLECT' });
+    expect(startRes.success).toBe(true);
+    expect(multiTabApi.sendTabMessage).toHaveBeenCalledWith(202, { type: 'START_AUTO_COLLECT' });
+  });
 });

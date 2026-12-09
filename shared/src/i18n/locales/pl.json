@@ -7,7 +7,8 @@
     "aliexpress": "AliExpress",
     "temu": "Temu",
     "allegro": "Allegro",
-    "amazon": "Amazon"
+    "amazon": "Amazon",
+    "olx": "OLX"
   },
   "actions": {
     "openOrders": "Otwórz Zamówienia",
@@ -31,11 +32,13 @@
     "instructionsAllegro": "Otwórz stronę zamówień Allegro (allegro.pl lub allegro.cz) i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
     "instructionsAliexpress": "Otwórz stronę zamówień AliExpress i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
     "instructionsAmazon": "Otwórz stronę zamówień Amazon i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
-    "instructionsAll": "Otwórz stronę zamówień AliExpress, Temu, Allegro lub Amazon i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
+    "instructionsAll": "Otwórz stronę zamówień AliExpress, Temu, Allegro, Amazon lub OLX i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
     "goToTemu": "Przejdź do zamówień Temu",
     "goToAllegro": "Przejdź do zamówień Allegro",
     "goToAliexpress": "Przejdź do zamówień AliExpress",
-    "goToAmazon": "Przejdź do zamówień Amazon"
+    "goToAmazon": "Przejdź do zamówień Amazon",
+    "instructionsOlx": "Otwórz stronę zakupów OLX Europe (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
+    "goToOlx": "Przejdź do zamówień OLX"
   },
   "loading": "Ładowanie...",
   "footer": "Kolektor Zakupów v{{version}}",

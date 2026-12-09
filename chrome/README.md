@@ -1,6 +1,6 @@
 # My Purchases Collector — Chromium Extension
 
-A Manifest V3 extension for **all Chromium-based desktop browsers** (Google Chrome, Brave, Microsoft Edge, Opera, Vivaldi, Arc) that automatically collects your order data from AliExpress, Temu, Allegro, and Amazon, and exports them to CSV, JSON, HTML, or clipboard. Fully compatible with the [My Resources](https://my-purchases.mobulum.com/) web app import format.
+A Manifest V3 extension for **all Chromium-based desktop browsers** (Google Chrome, Brave, Microsoft Edge, Opera, Vivaldi, Arc) that automatically collects your order data from AliExpress, Temu, Allegro, Amazon, and OLX, and exports them to CSV, JSON, HTML, or clipboard. Fully compatible with the [My Resources](https://my-purchases.mobulum.com/) web app import format.
 
 ## Supported Browsers
 
@@ -13,8 +13,9 @@ Because Brave, Edge, Opera, Vivaldi, and Arc share the Chromium Manifest V3 exte
 
 ## Features
 
-- **Automatic data capture** — collects order data as you browse (API interception for AliExpress/Temu/Allegro, DOM parsing for Amazon)
+- **Automatic data capture** — collects order data as you browse (API interception for AliExpress/Temu/Allegro/OLX, DOM parsing for Amazon)
 - **Amazon — 21 marketplaces** — supports amazon.com, amazon.de, amazon.co.uk, amazon.pl, amazon.fr, and 16 more regional domains
+- **OLX Europe — 6 marketplaces** — supports olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, and olx.kz (OLX Delivery purchases)
 - **One-click "Collect All"** — automatically loads your entire order history (Amazon: iterates through all years with pagination)
 - **Export formats** — CSV (with formula-injection protection), JSON, HTML (sanitized links), or copy to clipboard (TSV for Google Sheets / Excel)
 - **Web app compatible** — exported data matches the `AliexpressShopperInventoryItem` type used by the web app importer
@@ -36,7 +37,7 @@ Shared logic, UI, parsers, and content scripts live in `../shared/src/`, while `
 ├── export/             # csv.ts, json.ts, html.ts, clipboard.ts
 ├── i18n/               # i18next config + 15 locale JSON files
 ├── popup/              # Shared React popup UI (App, OrderList, ExportPanel, FilterBar, ...)
-├── providers/          # aliexpress/, temu/, allegro/, amazon/ (interceptors + parsers)
+├── providers/          # aliexpress/, temu/, allegro/, amazon/, olx/ (interceptors + parsers)
 ├── storage/            # Serialized chrome.storage.local wrapper
 └── types/              # OrderItem, ProviderId, CollectionStatus
 
@@ -57,6 +58,7 @@ chrome/src/
 | Temu | JSON API | `fetch`/`XHR` interception in MAIN world | Clicks pagination buttons |
 | Allegro | JSON API | `fetch`/`XHR` interception in MAIN world | Clicks pagination buttons |
 | Amazon | Server-rendered HTML | DOM parsing in ISOLATED world | Fetches pages with `disableCsd` param, iterates years |
+| OLX | JSON API | `fetch`/`XHR` interception in MAIN world | Paginates `/order-overview/v1/purchases` via API |
 
 ## Development
 
@@ -108,6 +110,7 @@ npm run screenshots
 | `*://*.allegro.pl/*` | Intercept order API responses on Allegro PL |
 | `*://*.allegro.cz/*` | Intercept order API responses on Allegro CZ |
 | `*://*.amazon.com/*` (+ 20 regional domains) | Parse order pages on Amazon (21 marketplaces) |
+| `*://*.olx.pl/*` (+ `.ro`, `.ua`, `.bg`, `.pt`, `.kz`) | Intercept buyer order API responses across OLX Europe |
 
 ## Tech Stack
 

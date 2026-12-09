@@ -7,7 +7,8 @@
     "aliexpress": "AliExpress",
     "temu": "Temu",
     "allegro": "Allegro",
-    "amazon": "Amazon"
+    "amazon": "Amazon",
+    "olx": "OLX"
   },
   "actions": {
     "openOrders": "Open Orders",
@@ -31,11 +32,13 @@
     "instructionsAllegro": "Open your Allegro orders page (allegro.pl or allegro.cz) and browse through them. Orders will be captured automatically.",
     "instructionsAliexpress": "Open your AliExpress orders page and browse through them. Orders will be captured automatically.",
     "instructionsAmazon": "Open your Amazon orders page and browse through them. Orders will be captured automatically.",
-    "instructionsAll": "Open your AliExpress, Temu, Allegro, or Amazon orders page and browse through them. Orders will be captured automatically.",
+    "instructionsAll": "Open your AliExpress, Temu, Allegro, Amazon, or OLX orders page and browse through them. Orders will be captured automatically.",
     "goToTemu": "Go to Temu Orders",
     "goToAllegro": "Go to Allegro Orders",
     "goToAliexpress": "Go to AliExpress Orders",
-    "goToAmazon": "Go to Amazon Orders"
+    "goToAmazon": "Go to Amazon Orders",
+    "instructionsOlx": "Open your OLX Europe purchases page (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) and browse through them. Orders will be captured automatically.",
+    "goToOlx": "Go to OLX Orders"
   },
   "loading": "Loading...",
   "footer": "My Purchases Collector v{{version}}",

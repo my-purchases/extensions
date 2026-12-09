@@ -4,11 +4,11 @@
 My Purchases Collector
 
 ## Short Description (132 chars max)
-Collect & export AliExpress, Temu, Allegro & Amazon orders. Works on Chrome, Brave, Edge, Opera & all Chromium browsers. Local-only.
+Collect & export AliExpress, Temu, Allegro, Amazon & OLX orders. Works on Chrome, Brave, Edge & all Chromium browsers. Local-only.
 
 ## Detailed Description
 
-My Purchases Collector automatically captures your order data from AliExpress, Temu, Allegro, and Amazon as you browse — no manual copy-pasting, no scraping.
+My Purchases Collector automatically captures your order data from AliExpress, Temu, Allegro, Amazon, and OLX as you browse — no manual copy-pasting, no scraping.
 
 SUPPORTED BROWSERS (ALL CHROMIUM-BASED)
 Works seamlessly on all Chromium-based desktop browsers supporting Chrome Web Store Manifest V3 extensions
@@ -18,16 +18,17 @@ SUPPORTED PLATFORMS
 • Temu
 • Allegro (allegro.pl and allegro.cz)
 • Amazon (21 marketplaces)
+• OLX Europe (6 marketplaces: olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz — OLX Delivery purchases)
 
 HOW IT WORKS
-1. Install the extension and go to your order history on AliExpress, Temu, Allegro, or Amazon
-2. Orders are captured automatically — from API responses (AliExpress, Temu, Allegro) or by parsing the page (Amazon)
+1. Install the extension and go to your order history on AliExpress, Temu, Allegro, Amazon, or OLX
+2. Orders are captured automatically — from API responses (AliExpress, Temu, Allegro, OLX) or by parsing the page (Amazon)
 3. Click "Collect All" to load your entire order history with one click
 4. Export to CSV, JSON, HTML, or copy to clipboard for Google Sheets
 
 FEATURES
 • Automatic data capture — order data collected in real-time as pages load
-• Supports AliExpress, Temu, Allegro, and Amazon — filter by platform in the popup
+• Supports AliExpress, Temu, Allegro, Amazon, and OLX — filter by platform in the popup
 • Amazon: supports all 21 marketplaces, auto-collects across all years with pagination
 • One-click "Collect All" button to load all orders automatically
 • Export to CSV, JSON, HTML, or clipboard
@@ -63,7 +64,7 @@ PERMISSIONS EXPLAINED
 • Storage: Saves collected orders and collection status locally in your browser using chrome.storage.local (and session storage for auto-collect state). This is the extension's primary data store — orders persist between browser sessions without any external server.
 • Unlimited Storage: Removes the default 10 MB quota on local storage. The "Collect All" feature can capture your entire order history, which for power users with thousands of orders may exceed the standard limit.
 • Tabs: Required for the auto-collect feature — the extension needs to find your open order page (chrome.tabs.query) and send start/stop commands to the content script (chrome.tabs.sendMessage). Also used to open the orders page from the popup.
-• Host access (aliexpress.com, temu.com, allegro.pl, allegro.cz, amazon.com + 20 regional domains): Allows content scripts to run on supported e-commerce pages. For AliExpress, Temu, and Allegro this enables API response interception. For Amazon this enables order page parsing across all 21 marketplace domains.
+• Host access (aliexpress.com, temu.com, allegro.pl, allegro.cz, amazon.com + 20 regional domains, olx.pl/ro/ua/bg/pt/kz): Allows content scripts to run on supported e-commerce pages. For AliExpress, Temu, Allegro, and OLX Europe this enables API response interception. For Amazon this enables order page parsing across all 21 marketplace domains.
 
 SOURCE CODE
 https://github.com/my-purchases/extensions

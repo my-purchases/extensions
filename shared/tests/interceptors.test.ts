@@ -7,6 +7,12 @@ import {
   isAmazonHost,
   isAmazonOrderPage,
 } from '@shared/providers/amazon/interceptor';
+import {
+  getOlxDomain,
+  isOlxHost,
+  isOlxOrderApiUrl,
+  looksLikeOlxOrderResponse,
+} from '@shared/providers/olx/interceptor';
 import { isTemuOrderApiUrl, looksLikeTemuOrderResponse } from '@shared/providers/temu/interceptor';
 
 describe('Provider interceptors', () => {
@@ -52,5 +58,40 @@ describe('Provider interceptors', () => {
     expect(buildAmazonOrderUrl('https://www.amazon.pl', 2025, 20)).toBe(
       'https://www.amazon.pl/your-orders/orders?timeFilter=year-2025&startIndex=20',
     );
+  });
+
+  it('matches OLX Europe hosts, buyer purchases API URLs, and responses', () => {
+    expect(isOlxHost('www.olx.pl')).toBe(true);
+    expect(isOlxHost('www.olx.ro')).toBe(true);
+    expect(isOlxHost('www.olx.ua')).toBe(true);
+    expect(isOlxHost('www.olx.bg')).toBe(true);
+    expect(isOlxHost('www.olx.pt')).toBe(true);
+    expect(isOlxHost('www.olx.kz')).toBe(true);
+    expect(isOlxHost('www.olx.com.br')).toBe(false);
+    expect(isOlxHost('notolx.pl')).toBe(false);
+
+    expect(getOlxDomain('m.olx.ua')).toBe('olx.ua');
+    expect(getOlxDomain('olx.in')).toBeNull();
+
+    expect(
+      isOlxOrderApiUrl('https://pl.ps.prd.eu.olx.org/order-overview/v1/purchases?offset=0&limit=10'),
+    ).toBe(true);
+    expect(
+      isOlxOrderApiUrl('https://ro.ps.prd.eu.olx.org/order-overview/v1/purchases?offset=0&limit=10'),
+    ).toBe(true);
+    expect(
+      isOlxOrderApiUrl('https://ua.ps.prd.eu.olx.org/order-overview/v1/purchases?offset=0&limit=10'),
+    ).toBe(true);
+    expect(isOlxOrderApiUrl('https://www.olx.pl/d/oferta/test.html')).toBe(false);
+    expect(isOlxOrderApiUrl('https://evil.example/order-overview/v1/purchases')).toBe(false);
+
+    expect(
+      looksLikeOlxOrderResponse({
+        data: { entries: [{ shortId: 'ABC123', items: { entries: [] } }], total: 1 },
+      }),
+    ).toBe(true);
+    expect(looksLikeOlxOrderResponse({ data: { entries: [], total: 0 } })).toBe(true);
+    expect(looksLikeOlxOrderResponse({ data: { entries: [] } })).toBe(false);
+    expect(looksLikeOlxOrderResponse({})).toBe(false);
   });
 });

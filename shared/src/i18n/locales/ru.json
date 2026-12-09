@@ -7,7 +7,8 @@
     "aliexpress": "AliExpress",
     "temu": "Temu",
     "allegro": "Allegro",
-    "amazon": "Amazon"
+    "amazon": "Amazon",
+    "olx": "OLX"
   },
   "actions": {
     "openOrders": "Открыть Заказы",
@@ -31,11 +32,13 @@
     "instructionsAllegro": "Откройте страницу заказов Allegro (allegro.pl или allegro.cz) и просмотрите их. Заказы будут собраны автоматически.",
     "instructionsAliexpress": "Откройте страницу заказов AliExpress и просмотрите их. Заказы будут собраны автоматически.",
     "instructionsAmazon": "Откройте страницу заказов Amazon и просмотрите их. Заказы будут собраны автоматически.",
-    "instructionsAll": "Откройте страницу заказов AliExpress, Temu, Allegro или Amazon и просмотрите их. Заказы будут собраны автоматически.",
+    "instructionsAll": "Откройте страницу заказов AliExpress, Temu, Allegro, Amazon или OLX и просмотрите их. Заказы будут собраны автоматически.",
     "goToTemu": "Перейти к заказам Temu",
     "goToAllegro": "Перейти к заказам Allegro",
     "goToAliexpress": "Перейти к заказам AliExpress",
-    "goToAmazon": "Перейти к заказам Amazon"
+    "goToAmazon": "Перейти к заказам Amazon",
+    "instructionsOlx": "Откройте страницу покупок OLX Europe (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) и просмотрите их. Заказы будут собраны автоматически.",
+    "goToOlx": "Перейти к заказам OLX"
   },
   "loading": "Загрузка...",
   "footer": "Сборщик Покупок v{{version}}",

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "My Purchases Collector",
-  "description": "Automatically collect and export your AliExpress, Temu, Allegro, and Amazon orders to CSV, JSON, HTML, or clipboard.",
-  "version": "1.0.0",
+  "description": "Automatically collect and export your AliExpress, Temu, Allegro, Amazon, and OLX orders to CSV, JSON, HTML, or clipboard.",
+  "version": "1.1.0",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -37,7 +37,13 @@
     "*://*.amazon.co.jp/*",
     "*://*.amazon.in/*",
     "*://*.amazon.com.au/*",
-    "*://*.amazon.sg/*"
+    "*://*.amazon.sg/*",
+    "*://*.olx.pl/*",
+    "*://*.olx.ro/*",
+    "*://*.olx.ua/*",
+    "*://*.olx.bg/*",
+    "*://*.olx.pt/*",
+    "*://*.olx.kz/*"
   ],
   "background": {
     "service_worker": "background/service-worker.js",
@@ -78,7 +84,13 @@
         "*://*.amazon.co.jp/*",
         "*://*.amazon.in/*",
         "*://*.amazon.com.au/*",
-        "*://*.amazon.sg/*"
+        "*://*.amazon.sg/*",
+        "*://*.olx.pl/*",
+        "*://*.olx.ro/*",
+        "*://*.olx.ua/*",
+        "*://*.olx.bg/*",
+        "*://*.olx.pt/*",
+        "*://*.olx.kz/*"
       ],
       "js": ["content/main-world.js"],
       "world": "MAIN",
@@ -110,7 +122,13 @@
         "*://*.amazon.co.jp/*",
         "*://*.amazon.in/*",
         "*://*.amazon.com.au/*",
-        "*://*.amazon.sg/*"
+        "*://*.amazon.sg/*",
+        "*://*.olx.pl/*",
+        "*://*.olx.ro/*",
+        "*://*.olx.ua/*",
+        "*://*.olx.bg/*",
+        "*://*.olx.pt/*",
+        "*://*.olx.kz/*"
       ],
       "js": ["content/isolated-world.js"],
       "world": "ISOLATED",

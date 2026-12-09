@@ -186,6 +186,42 @@ export const AMAZON_ORDER_PAGE_PATHS = [
  */
 export const AMAZON_ORDERS_PER_PAGE = 10;
 
+// ─── OLX ────────────────────────────────────────────────────
+
+/** All supported OLX Europe domains (Prosus pay-and-ship platform) */
+export const OLX_DOMAINS = [
+  'olx.pl',
+  'olx.ro',
+  'olx.ua',
+  'olx.bg',
+  'olx.pt',
+  'olx.kz',
+] as const;
+
+/** OLX buyer purchases page URL patterns */
+export const OLX_ORDER_PATTERNS = [
+  '*://*.olx.pl/myaccount/delivery/buyer*',
+  '*://*.olx.pl/myaccount/delivery/*',
+  '*://*.olx.ro/myaccount/delivery/buyer*',
+  '*://*.olx.ro/myaccount/delivery/*',
+  '*://*.olx.ua/myaccount/delivery/buyer*',
+  '*://*.olx.ua/myaccount/delivery/*',
+  '*://*.olx.bg/myaccount/delivery/buyer*',
+  '*://*.olx.bg/myaccount/delivery/*',
+  '*://*.olx.pt/myaccount/delivery/buyer*',
+  '*://*.olx.pt/myaccount/delivery/*',
+  '*://*.olx.kz/myaccount/delivery/buyer*',
+  '*://*.olx.kz/myaccount/delivery/*',
+] as const;
+
+/**
+ * OLX buyer purchases API URL patterns to intercept.
+ * Real endpoint: GET https://{cc}.ps.prd.eu.olx.org/order-overview/v1/purchases?offset=0&limit=10
+ */
+export const OLX_API_PATTERNS = [
+  '/order-overview/v1/purchases',
+] as const;
+
 /** Default popup dimensions */
 export const POPUP_WIDTH = 420;
 export const POPUP_HEIGHT = 560;

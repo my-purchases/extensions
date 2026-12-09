@@ -7,7 +7,8 @@
     "aliexpress": "AliExpress",
     "temu": "Temu",
     "allegro": "Allegro",
-    "amazon": "Amazon"
+    "amazon": "Amazon",
+    "olx": "OLX"
   },
   "actions": {
     "openOrders": "Abrir Pedidos",
@@ -31,11 +32,13 @@
     "instructionsAllegro": "Abre tu página de pedidos de Allegro (allegro.pl o allegro.cz) y navega por ellos. Los pedidos se capturarán automáticamente.",
     "instructionsAliexpress": "Abre tu página de pedidos de AliExpress y navega por ellos. Los pedidos se capturarán automáticamente.",
     "instructionsAmazon": "Abre tu página de pedidos de Amazon y navega por ellos. Los pedidos se capturarán automáticamente.",
-    "instructionsAll": "Abre tu página de pedidos de AliExpress, Temu, Allegro o Amazon y navega por ellos. Los pedidos se capturarán automáticamente.",
+    "instructionsAll": "Abre tu página de pedidos de AliExpress, Temu, Allegro, Amazon u OLX y navega por ellos. Los pedidos se capturarán automáticamente.",
     "goToTemu": "Ir a Pedidos de Temu",
     "goToAllegro": "Ir a Pedidos de Allegro",
     "goToAliexpress": "Ir a Pedidos de AliExpress",
-    "goToAmazon": "Ir a Pedidos de Amazon"
+    "goToAmazon": "Ir a Pedidos de Amazon",
+    "instructionsOlx": "Abre tu página de compras de OLX Europa (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) y navega por ellas. Los pedidos se capturarán automáticamente.",
+    "goToOlx": "Ir a Pedidos de OLX"
   },
   "loading": "Cargando...",
   "footer": "Colector de Compras v{{version}}",

@@ -28,6 +28,9 @@ export {
   AMAZON_ORDER_PATTERNS,
   AMAZON_ORDER_PAGE_PATHS,
   AMAZON_ORDERS_PER_PAGE,
+  OLX_DOMAINS,
+  OLX_ORDER_PATTERNS,
+  OLX_API_PATTERNS,
   POPUP_WIDTH,
   POPUP_HEIGHT,
 } from './constants';
@@ -77,6 +80,13 @@ export {
   extractTotalOrderCountFromDocument,
   extractNextPageUrl,
   extractNextPageUrlFromDocument,
+  // OLX
+  getOlxDomain,
+  isOlxHost,
+  isOlxOrderApiUrl,
+  looksLikeOlxOrderResponse,
+  parseOlxApiResponse,
+  extractOlxPagination,
 } from './providers';
 
 // ─── Export ─────────────────────────────────────────────────

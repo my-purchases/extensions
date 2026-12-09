@@ -14,6 +14,7 @@ import {
   isAmazonHost,
   isAmazonOrderPage,
 } from '../providers/amazon/interceptor';
+import { isOlxHost } from '../providers/olx/interceptor';
 import {
   extractNextPageUrl,
   extractTotalOrderCount,
@@ -24,7 +25,7 @@ const LOG_PREFIX = '[MPC:isolated]';
 
 // ─── Provider detection ─────────────────────────────────────
 
-type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'unknown';
+type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'olx' | 'unknown';
 
 function detectProvider(): Provider {
   const hostname = window.location.hostname;
@@ -32,6 +33,7 @@ function detectProvider(): Provider {
   if (hostname.includes('temu.com')) return 'temu';
   if (hostname.includes('allegro.pl')) return 'allegro-pl';
   if (hostname.includes('allegro.cz')) return 'allegro-cz';
+  if (isOlxHost(hostname)) return 'olx';
   if (isAmazonHost(hostname)) return 'amazon';
   return 'unknown';
 }
@@ -387,6 +389,40 @@ async function runAutoCollectAmazon(): Promise<void> {
   console.debug(LOG_PREFIX, `Amazon auto-collect finished. Total pages processed: ${totalPagesProcessed}`);
 }
 
+// ─── OLX auto-collect (API pagination in main world) ────────
+
+function runAutoCollectOlx(): Promise<void> {
+  return new Promise((resolve) => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== window || event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!data || data.type !== WINDOW_MSG_PREFIX || data.action !== 'OLX_COLLECT_PROGRESS') {
+        return;
+      }
+
+      if (typeof data.page === 'number') {
+        autoCollectPage = data.page;
+      }
+      const done = Boolean(data.done);
+      reportProgress(autoCollectPage, done, data.error as string | undefined);
+
+      if (done) {
+        window.removeEventListener('message', onMessage);
+        resolve();
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    window.postMessage(
+      {
+        type: WINDOW_MSG_PREFIX,
+        action: 'START_OLX_COLLECT',
+      },
+      window.location.origin,
+    );
+  });
+}
+
 // ─── Unified auto-collect entry point ───────────────────────
 
 async function runAutoCollect(): Promise<void> {
@@ -396,6 +432,8 @@ async function runAutoCollect(): Promise<void> {
 
   if (currentProvider === 'amazon') {
     await runAutoCollectAmazon();
+  } else if (currentProvider === 'olx') {
+    await runAutoCollectOlx();
   } else {
     await runAutoCollectStandard();
   }
@@ -405,6 +443,15 @@ async function runAutoCollect(): Promise<void> {
 
 function stopAutoCollect(): void {
   autoCollectRunning = false;
+  if (currentProvider === 'olx') {
+    window.postMessage(
+      {
+        type: WINDOW_MSG_PREFIX,
+        action: 'STOP_OLX_COLLECT',
+      },
+      window.location.origin,
+    );
+  }
 }
 
 function reportProgress(page: number, done: boolean, error?: string): void {

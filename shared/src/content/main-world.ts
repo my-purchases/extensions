@@ -9,13 +9,15 @@ import { WINDOW_MSG_PREFIX } from '../messages';
 import { isOrderApiUrl, looksLikeOrderResponse } from '../providers/aliexpress/interceptor';
 import { isAllegroOrderApiUrl, looksLikeAllegroOrderResponse } from '../providers/allegro/interceptor';
 import { isAmazonHost } from '../providers/amazon/interceptor';
+import { isOlxHost, isOlxOrderApiUrl, looksLikeOlxOrderResponse } from '../providers/olx/interceptor';
+import { extractOlxPagination } from '../providers/olx/parser';
 import { isTemuOrderApiUrl, looksLikeTemuOrderResponse } from '../providers/temu/interceptor';
 
 const LOG_PREFIX = '[MPC:main]';
 
 // ─── Provider detection ─────────────────────────────────────
 
-type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'unknown';
+type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'olx' | 'unknown';
 
 function detectProvider(): Provider {
   const hostname = window.location.hostname;
@@ -23,11 +25,70 @@ function detectProvider(): Provider {
   if (hostname.includes('temu.com')) return 'temu';
   if (hostname.includes('allegro.pl')) return 'allegro-pl';
   if (hostname.includes('allegro.cz')) return 'allegro-cz';
+  if (isOlxHost(hostname)) return 'olx';
   if (isAmazonHost(hostname)) return 'amazon';
   return 'unknown';
 }
 
 const currentProvider = detectProvider();
+
+// ─── OLX request template state (for API-based auto-collect) ─
+
+interface OlxCapturedRequest {
+  url: string;
+  headers: Record<string, string>;
+  credentials: RequestCredentials;
+  limit: number;
+  total: number | null;
+}
+
+let olxCapturedRequest: OlxCapturedRequest | null = null;
+let olxCollectRunning = false;
+
+function headersToRecord(headersInit?: HeadersInit): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!headersInit) return out;
+
+  if (headersInit instanceof Headers) {
+    headersInit.forEach((value, key) => {
+      out[key] = value;
+    });
+  } else if (Array.isArray(headersInit)) {
+    for (const [key, value] of headersInit) {
+      out[key] = value;
+    }
+  } else {
+    for (const [key, value] of Object.entries(headersInit)) {
+      if (typeof value === 'string') {
+        out[key] = value;
+      }
+    }
+  }
+  return out;
+}
+
+function captureOlxRequest(
+  url: string,
+  headers: Record<string, string>,
+  credentials: RequestCredentials,
+): void {
+  if (currentProvider !== 'olx') return;
+  try {
+    const u = new URL(url.startsWith('//') ? `https:${url}` : url, window.location.origin);
+    const limitParam = Number.parseInt(u.searchParams.get('limit') || '10', 10);
+    const limit = Number.isFinite(limitParam) && limitParam > 0 ? limitParam : 10;
+
+    olxCapturedRequest = {
+      url: u.toString(),
+      headers: { ...headers },
+      credentials,
+      limit,
+      total: olxCapturedRequest?.total ?? null,
+    };
+  } catch {
+    // Ignore malformed URLs
+  }
+}
 
 // ─── Unified URL & payload checks ───────────────────────────
 
@@ -38,6 +99,7 @@ function checkUrl(url: string): boolean {
   if (currentProvider === 'allegro-pl' || currentProvider === 'allegro-cz') {
     return isAllegroOrderApiUrl(url);
   }
+  if (currentProvider === 'olx') return isOlxOrderApiUrl(url);
   // Amazon does not use JSON APIs — order data is extracted from HTML DOM.
   return false;
 }
@@ -48,6 +110,7 @@ function containsOrderData(body: unknown): boolean {
   if (currentProvider === 'allegro-pl' || currentProvider === 'allegro-cz') {
     return looksLikeAllegroOrderResponse(body);
   }
+  if (currentProvider === 'olx') return looksLikeOlxOrderResponse(body);
   return false;
 }
 
@@ -70,6 +133,15 @@ function postOrderData(jsonBody: unknown): void {
 
 function processInterceptedResponse(url: string, body: unknown): void {
   if (!checkUrl(url)) return;
+
+  if (currentProvider === 'olx') {
+    const pagination = extractOlxPagination(body);
+    if (pagination && olxCapturedRequest) {
+      olxCapturedRequest.total = pagination.total;
+      olxCapturedRequest.limit = pagination.limit;
+    }
+  }
+
   postOrderData(body);
 }
 
@@ -113,10 +185,23 @@ window.fetch = async function patchedFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<Response> {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+
+  if (currentProvider === 'olx' && checkUrl(url)) {
+    try {
+      const reqHeaders =
+        init?.headers ?? (input instanceof Request ? input.headers : undefined);
+      const credentials =
+        init?.credentials ?? (input instanceof Request ? input.credentials : 'include');
+      captureOlxRequest(url, headersToRecord(reqHeaders), credentials);
+    } catch {
+      // Ignore header extraction errors
+    }
+  }
+
   const response = await originalFetch.call(this, input, init);
 
   try {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
     if (checkUrl(url)) {
       const clone = response.clone();
       clone
@@ -137,9 +222,13 @@ window.fetch = async function patchedFetch(
 // ─── Patch XMLHttpRequest ───────────────────────────────────
 
 const originalXhrOpen = XMLHttpRequest.prototype.open;
+const originalXhrSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader;
 const originalXhrSend = XMLHttpRequest.prototype.send;
 
-type TrackedXhr = XMLHttpRequest & { _mpcUrl?: string };
+type TrackedXhr = XMLHttpRequest & {
+  _mpcUrl?: string;
+  _mpcHeaders?: Record<string, string>;
+};
 
 XMLHttpRequest.prototype.open = function patchedOpen(
   method: string,
@@ -148,8 +237,21 @@ XMLHttpRequest.prototype.open = function patchedOpen(
   username?: string | null,
   password?: string | null,
 ): void {
-  (this as TrackedXhr)._mpcUrl = typeof url === 'string' ? url : url.href;
+  const tracked = this as TrackedXhr;
+  tracked._mpcUrl = typeof url === 'string' ? url : url.href;
+  tracked._mpcHeaders = {};
   originalXhrOpen.call(this, method, url, async ?? true, username ?? null, password ?? null);
+};
+
+XMLHttpRequest.prototype.setRequestHeader = function patchedSetRequestHeader(
+  name: string,
+  value: string,
+): void {
+  const tracked = this as TrackedXhr;
+  if (tracked._mpcHeaders) {
+    tracked._mpcHeaders[name] = value;
+  }
+  originalXhrSetRequestHeader.call(this, name, value);
 };
 
 XMLHttpRequest.prototype.send = function patchedSend(
@@ -159,6 +261,14 @@ XMLHttpRequest.prototype.send = function patchedSend(
   const url = xhr._mpcUrl;
 
   if (url && checkUrl(url)) {
+    if (currentProvider === 'olx') {
+      captureOlxRequest(
+        url,
+        xhr._mpcHeaders ?? {},
+        xhr.withCredentials ? 'include' : 'same-origin',
+      );
+    }
+
     xhr.addEventListener('load', () => {
       try {
         let parsed: unknown = null;
@@ -273,6 +383,105 @@ if (currentProvider === 'allegro-pl' || currentProvider === 'allegro-cz') {
       });
     }
   }
+}
+
+// ─── OLX: API-based auto-collect loop ───────────────────────
+
+if (currentProvider === 'olx') {
+  const postOlxProgress = (page: number, done: boolean, error?: string) => {
+    window.postMessage(
+      {
+        type: WINDOW_MSG_PREFIX,
+        action: 'OLX_COLLECT_PROGRESS',
+        page,
+        done,
+        error,
+      },
+      window.location.origin,
+    );
+  };
+
+  const runOlxCollect = async () => {
+    if (!olxCapturedRequest) {
+      postOlxProgress(
+        0,
+        true,
+        'Refresh the OLX purchases page first so the extension can detect your session, then click Collect All again.',
+      );
+      return;
+    }
+
+    olxCollectRunning = true;
+    let page = 0;
+    let offset = 0;
+    const limit = olxCapturedRequest.limit || 10;
+    let total = olxCapturedRequest.total;
+
+    try {
+      while (olxCollectRunning) {
+        const reqUrl = new URL(olxCapturedRequest.url);
+        reqUrl.searchParams.set('offset', String(offset));
+        reqUrl.searchParams.set('limit', String(limit));
+
+        const res = await originalFetch.call(window, reqUrl.toString(), {
+          method: 'GET',
+          headers: olxCapturedRequest.headers,
+          credentials: olxCapturedRequest.credentials,
+        });
+
+        if (!res.ok) {
+          postOlxProgress(page, true, `HTTP ${res.status}`);
+          olxCollectRunning = false;
+          return;
+        }
+
+        const json = (await res.json()) as { data?: { entries?: unknown[] } };
+        if (!looksLikeOlxOrderResponse(json)) {
+          break;
+        }
+
+        const pagination = extractOlxPagination(json);
+        if (pagination) {
+          total = pagination.total;
+        }
+
+        const entriesCount = json.data?.entries?.length ?? 0;
+        if (entriesCount > 0) {
+          postOrderData(json);
+        }
+
+        page++;
+        postOlxProgress(page, false);
+
+        offset += limit;
+        if (entriesCount === 0 || (total !== null && offset >= total)) {
+          break;
+        }
+
+        await new Promise((r) => setTimeout(r, 600));
+      }
+
+      postOlxProgress(page, true);
+    } catch (err) {
+      postOlxProgress(page, true, String(err));
+    } finally {
+      olxCollectRunning = false;
+    }
+  };
+
+  window.addEventListener('message', (event: MessageEvent) => {
+    if (event.source !== window || event.origin !== window.location.origin) return;
+    const data = event.data;
+    if (!data || data.type !== WINDOW_MSG_PREFIX) return;
+
+    if (data.action === 'START_OLX_COLLECT') {
+      if (!olxCollectRunning) {
+        runOlxCollect();
+      }
+    } else if (data.action === 'STOP_OLX_COLLECT') {
+      olxCollectRunning = false;
+    }
+  });
 }
 
 // ─── Notify that interception is active ─────────────────────
