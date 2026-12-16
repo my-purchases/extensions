@@ -19,7 +19,7 @@ SUPPORTED PLATFORMS
 • Allegro (allegro.pl and allegro.cz)
 • Amazon (21 marketplaces)
 • OLX Europe (6 marketplaces — OLX Delivery purchases)
-• Vinted (27 regional domains: vinted.pl, vinted.de, vinted.fr, vinted.co.uk, vinted.com, and 22 more marketplaces)
+• Vinted (27 regional domains)
 
 HOW IT WORKS
 1. Install the extension and go to your order history on AliExpress, Temu, Allegro, Amazon, OLX, or Vinted
