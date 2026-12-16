@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { WebExtensionBrowserAPI } from '../browser/webextension-adapter';
 import type { AutoCollectState, ExportFormat, OrderFilters, RuntimeMessage, RuntimeResponse } from '../messages';
 import { isOlxHost } from '../providers/olx/interceptor';
+import { isVintedHost } from '../providers/vinted/interceptor';
 import type { CollectionStatus, OrderItem } from '../types/order';
 import { ExportPanel } from './components/ExportPanel';
 import { FilterBar } from './components/FilterBar';
@@ -11,7 +12,7 @@ import { LanguageSelector } from './components/LanguageSelector';
 import { OrderList } from './components/OrderList';
 import { StatusBadge } from './components/StatusBadge';
 
-type ProviderTab = 'all' | 'aliexpress' | 'temu' | 'allegro' | 'amazon' | 'olx';
+type ProviderTab = 'all' | 'aliexpress' | 'temu' | 'allegro' | 'amazon' | 'olx' | 'vinted';
 
 const PROVIDER_TAB_KEYS: Record<ProviderTab, string> = {
   all: 'tabs.all',
@@ -20,6 +21,7 @@ const PROVIDER_TAB_KEYS: Record<ProviderTab, string> = {
   allegro: 'tabs.allegro',
   amazon: 'tabs.amazon',
   olx: 'tabs.olx',
+  vinted: 'tabs.vinted',
 };
 
 const browserAPI = new WebExtensionBrowserAPI();
@@ -30,9 +32,9 @@ function sendMessage(message: RuntimeMessage): Promise<RuntimeResponse> {
 
 function getExtensionVersion(): string {
   try {
-    return chrome.runtime?.getManifest?.().version ?? '1.1.0';
+    return chrome.runtime?.getManifest?.().version ?? '1.2.0';
   } catch {
-    return '1.1.0';
+    return '1.2.0';
   }
 }
 
@@ -56,6 +58,46 @@ function getOlxOrdersUrl(uiLanguage?: string): string {
   return 'https://www.olx.pl/myaccount/delivery/buyer/?my_ads=1';
 }
 
+const VINTED_DOMAIN_BY_LANG: Record<string, string> = {
+  pl: 'vinted.pl',
+  de: 'vinted.de',
+  fr: 'vinted.fr',
+  es: 'vinted.es',
+  it: 'vinted.it',
+  pt: 'vinted.pt',
+  nl: 'vinted.nl',
+  cs: 'vinted.cz',
+  sk: 'vinted.sk',
+  lt: 'vinted.lt',
+  lv: 'vinted.lv',
+  et: 'vinted.ee',
+  sv: 'vinted.se',
+  da: 'vinted.dk',
+  fi: 'vinted.fi',
+  ro: 'vinted.ro',
+  hu: 'vinted.hu',
+  hr: 'vinted.hr',
+  el: 'vinted.gr',
+  sl: 'vinted.si',
+  'en-gb': 'vinted.co.uk',
+};
+
+function getVintedOrdersUrl(uiLanguage?: string): string {
+  const candidates = [uiLanguage, typeof navigator !== 'undefined' ? navigator.language : undefined];
+  for (const lang of candidates) {
+    if (!lang) continue;
+    const full = lang.toLowerCase();
+    if (VINTED_DOMAIN_BY_LANG[full]) {
+      return `https://www.${VINTED_DOMAIN_BY_LANG[full]}/my_orders?order_type=purchased`;
+    }
+    const short = full.split('-')[0];
+    if (short && VINTED_DOMAIN_BY_LANG[short]) {
+      return `https://www.${VINTED_DOMAIN_BY_LANG[short]}/my_orders?order_type=purchased`;
+    }
+  }
+  return 'https://www.vinted.com/my_orders?order_type=purchased';
+}
+
 function detectProviderTabFromUrl(url: string): ProviderTab | null {
   try {
     const hostname = new URL(url).hostname;
@@ -63,6 +105,7 @@ function detectProviderTabFromUrl(url: string): ProviderTab | null {
     if (hostname.includes('temu.com')) return 'temu';
     if (hostname.includes('allegro.pl') || hostname.includes('allegro.cz')) return 'allegro';
     if (isOlxHost(hostname)) return 'olx';
+    if (isVintedHost(hostname)) return 'vinted';
     if (hostname.includes('amazon.')) return 'amazon';
   } catch {
     // Invalid URL, ignore
@@ -251,6 +294,8 @@ export default function App() {
       browserAPI.createTab('https://www.amazon.com/gp/css/order-history');
     } else if (providerTab === 'olx') {
       browserAPI.createTab(getOlxOrdersUrl(i18n.language));
+    } else if (providerTab === 'vinted') {
+      browserAPI.createTab(getVintedOrdersUrl(i18n.language));
     } else {
       browserAPI.createTab('https://www.aliexpress.com/p/order/index.html');
     }
@@ -292,6 +337,8 @@ export default function App() {
         return t('empty.instructionsAmazon');
       case 'olx':
         return t('empty.instructionsOlx');
+      case 'vinted':
+        return t('empty.instructionsVinted');
       default:
         return t('empty.instructionsAll');
     }
@@ -307,6 +354,8 @@ export default function App() {
         return t('empty.goToAmazon');
       case 'olx':
         return t('empty.goToOlx');
+      case 'vinted':
+        return t('empty.goToVinted');
       default:
         return t('empty.goToAliexpress');
     }
@@ -327,12 +376,12 @@ export default function App() {
       </header>
 
       {/* Provider tabs */}
-      <div className="flex bg-white border-b border-gray-200">
-        {(['all', 'aliexpress', 'temu', 'allegro', 'amazon', 'olx'] as ProviderTab[]).map((tab) => (
+      <div className="flex overflow-x-auto bg-white border-b border-gray-200">
+        {(['all', 'aliexpress', 'temu', 'allegro', 'amazon', 'olx', 'vinted'] as ProviderTab[]).map((tab) => (
           <button
             key={tab}
             onClick={() => setProviderTab(tab)}
-            className={`flex-1 px-1.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`flex-1 px-1.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors ${
               providerTab === tab
                 ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
                 : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'

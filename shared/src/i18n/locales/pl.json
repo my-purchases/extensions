@@ -8,7 +8,8 @@
     "temu": "Temu",
     "allegro": "Allegro",
     "amazon": "Amazon",
-    "olx": "OLX"
+    "olx": "OLX",
+    "vinted": "Vinted"
   },
   "actions": {
     "openOrders": "Otwórz Zamówienia",
@@ -32,13 +33,15 @@
     "instructionsAllegro": "Otwórz stronę zamówień Allegro (allegro.pl lub allegro.cz) i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
     "instructionsAliexpress": "Otwórz stronę zamówień AliExpress i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
     "instructionsAmazon": "Otwórz stronę zamówień Amazon i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
-    "instructionsAll": "Otwórz stronę zamówień AliExpress, Temu, Allegro, Amazon lub OLX i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
+    "instructionsAll": "Otwórz stronę zamówień AliExpress, Temu, Allegro, Amazon, OLX lub Vinted i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
     "goToTemu": "Przejdź do zamówień Temu",
     "goToAllegro": "Przejdź do zamówień Allegro",
     "goToAliexpress": "Przejdź do zamówień AliExpress",
     "goToAmazon": "Przejdź do zamówień Amazon",
     "instructionsOlx": "Otwórz stronę zakupów OLX Europe (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
-    "goToOlx": "Przejdź do zamówień OLX"
+    "goToOlx": "Przejdź do zamówień OLX",
+    "instructionsVinted": "Otwórz stronę zakupów Vinted i przeglądaj je. Zamówienia zostaną przechwycone automatycznie.",
+    "goToVinted": "Przejdź do zamówień Vinted"
   },
   "loading": "Ładowanie...",
   "footer": "Kolektor Zakupów v{{version}}",

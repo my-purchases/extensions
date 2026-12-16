@@ -246,4 +246,55 @@ describe('Background message handler', () => {
     expect(startRes.success).toBe(true);
     expect(multiTabApi.sendTabMessage).toHaveBeenCalledWith(202, { type: 'START_AUTO_COLLECT' });
   });
+
+  it('routes Vinted raw API responses with regional origin and targets active Vinted tab', async () => {
+    const vintedTabApi = createMockBrowserAPI(sessionStore);
+    vintedTabApi.queryTabs = vi.fn(async (query: TabQueryInfo): Promise<BrowserTab[]> => {
+      const urls = Array.isArray(query.url) ? query.url : [query.url ?? ''];
+      if (urls.some((u) => u.includes('vinted.pl'))) {
+        return [{ id: 303, url: 'https://www.vinted.pl/my_orders?order_type=purchased', active: true }];
+      }
+      return [];
+    });
+
+    const handler = createBackgroundHandler(vintedTabApi);
+
+    const captureRes = await handler.handleMessage({
+      type: 'ORDERS_CAPTURED',
+      orders: [],
+      _providerId: 'vinted',
+      _origin: 'https://www.vinted.pl',
+      _rawApiResponse: {
+        my_orders: [
+          {
+            conversation_id: '01a280c6-9a5e-7c32-8df9-2c1a0568132b',
+            date: '2026-12-16T21:37:19Z',
+            escrow_order_id: 25357694336,
+            escrow_order_uuid: '01a280c9-d6a6-7663-8271-f7480048e78f',
+            price: { amount: '149.90', currency_code: 'PLN' },
+            status: 'Płatność powiodła się.',
+            title: 'Wool Blanket',
+            transaction_id: 25357694336,
+            transaction_user_status: 'waiting',
+          },
+        ],
+        pagination: { current_page: 1, total_pages: 1, total_entries: 1, per_page: 20 },
+      },
+    });
+
+    expect(captureRes.success).toBe(true);
+    if (captureRes.success) {
+      expect(captureRes.orders).toHaveLength(1);
+      expect(captureRes.orders?.[0]).toMatchObject({
+        orderId: '25357694336',
+        price: '149.90 PLN',
+        productUrl: 'https://www.vinted.pl/inbox/01a280c6-9a5e-7c32-8df9-2c1a0568132b',
+        providerId: 'vinted',
+      });
+    }
+
+    const startRes = await handler.handleMessage({ type: 'START_AUTO_COLLECT' });
+    expect(startRes.success).toBe(true);
+    expect(vintedTabApi.sendTabMessage).toHaveBeenCalledWith(303, { type: 'START_AUTO_COLLECT' });
+  });
 });

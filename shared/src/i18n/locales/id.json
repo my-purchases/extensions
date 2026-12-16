@@ -8,7 +8,8 @@
     "temu": "Temu",
     "allegro": "Allegro",
     "amazon": "Amazon",
-    "olx": "OLX"
+    "olx": "OLX",
+    "vinted": "Vinted"
   },
   "actions": {
     "openOrders": "Buka Pesanan",
@@ -32,13 +33,15 @@
     "instructionsAllegro": "Buka halaman pesanan Allegro (allegro.pl atau allegro.cz) dan jelajahi. Pesanan akan ditangkap secara otomatis.",
     "instructionsAliexpress": "Buka halaman pesanan AliExpress dan jelajahi. Pesanan akan ditangkap secara otomatis.",
     "instructionsAmazon": "Buka halaman pesanan Amazon dan jelajahi. Pesanan akan ditangkap secara otomatis.",
-    "instructionsAll": "Buka halaman pesanan AliExpress, Temu, Allegro, Amazon, atau OLX dan jelajahi. Pesanan akan ditangkap secara otomatis.",
+    "instructionsAll": "Buka halaman pesanan AliExpress, Temu, Allegro, Amazon, OLX, atau Vinted dan jelajahi. Pesanan akan ditangkap secara otomatis.",
     "goToTemu": "Buka Pesanan Temu",
     "goToAllegro": "Buka Pesanan Allegro",
     "goToAliexpress": "Buka Pesanan AliExpress",
     "goToAmazon": "Buka Pesanan Amazon",
     "instructionsOlx": "Buka halaman pembelian OLX Europe (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) dan jelajahi. Pesanan akan ditangkap secara otomatis.",
-    "goToOlx": "Buka Pesanan OLX"
+    "goToOlx": "Buka Pesanan OLX",
+    "instructionsVinted": "Buka halaman pembelian Vinted dan jelajahi. Pesanan akan ditangkap secara otomatis.",
+    "goToVinted": "Buka Pesanan Vinted"
   },
   "loading": "Memuat...",
   "footer": "Pengumpul Pembelian v{{version}}",

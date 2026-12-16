@@ -12,12 +12,19 @@ import { isAmazonHost } from '../providers/amazon/interceptor';
 import { isOlxHost, isOlxOrderApiUrl, looksLikeOlxOrderResponse } from '../providers/olx/interceptor';
 import { extractOlxPagination } from '../providers/olx/parser';
 import { isTemuOrderApiUrl, looksLikeTemuOrderResponse } from '../providers/temu/interceptor';
+import {
+  getVintedApiBaseUrl,
+  isVintedHost,
+  isVintedOrderApiUrl,
+  looksLikeVintedOrderResponse,
+} from '../providers/vinted/interceptor';
+import { extractVintedPagination } from '../providers/vinted/parser';
 
 const LOG_PREFIX = '[MPC:main]';
 
 // ─── Provider detection ─────────────────────────────────────
 
-type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'olx' | 'unknown';
+type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'olx' | 'vinted' | 'unknown';
 
 function detectProvider(): Provider {
   const hostname = window.location.hostname;
@@ -26,6 +33,7 @@ function detectProvider(): Provider {
   if (hostname.includes('allegro.pl')) return 'allegro-pl';
   if (hostname.includes('allegro.cz')) return 'allegro-cz';
   if (isOlxHost(hostname)) return 'olx';
+  if (isVintedHost(hostname)) return 'vinted';
   if (isAmazonHost(hostname)) return 'amazon';
   return 'unknown';
 }
@@ -100,6 +108,7 @@ function checkUrl(url: string): boolean {
     return isAllegroOrderApiUrl(url);
   }
   if (currentProvider === 'olx') return isOlxOrderApiUrl(url);
+  if (currentProvider === 'vinted') return isVintedOrderApiUrl(url);
   // Amazon does not use JSON APIs — order data is extracted from HTML DOM.
   return false;
 }
@@ -111,6 +120,7 @@ function containsOrderData(body: unknown): boolean {
     return looksLikeAllegroOrderResponse(body);
   }
   if (currentProvider === 'olx') return looksLikeOlxOrderResponse(body);
+  if (currentProvider === 'vinted') return looksLikeVintedOrderResponse(body);
   return false;
 }
 
@@ -126,6 +136,7 @@ function postOrderData(jsonBody: unknown): void {
       orders: [],
       _rawApiResponse: jsonBody,
       _providerId: currentProvider,
+      _origin: window.location.origin,
     },
     window.location.origin,
   );
@@ -480,6 +491,134 @@ if (currentProvider === 'olx') {
       }
     } else if (data.action === 'STOP_OLX_COLLECT') {
       olxCollectRunning = false;
+    }
+  });
+}
+
+// ─── Vinted: proactive fetch + API-based auto-collect ───────
+
+if (currentProvider === 'vinted') {
+  let vintedCollectRunning = false;
+
+  const buildVintedHeaders = (): Record<string, string> => {
+    const locale =
+      document.querySelector('meta[name="iso-locale"]')?.getAttribute('content') ||
+      document.documentElement.lang ||
+      'en-GB';
+    return {
+      Accept: 'application/json',
+      Platform: 'web',
+      Locale: locale,
+      'X-Next-App': 'marketplace-web',
+    };
+  };
+
+  const fetchVintedPage = (page: number, perPage = 20): Promise<Response> => {
+    const baseUrl = getVintedApiBaseUrl(window.location.hostname);
+    const apiUrl = `${baseUrl}/escrow-orders/api/v2/current-user/escrow-orders?page=${page}&per_page=${perPage}&type=purchased`;
+    return originalFetch.call(window, apiUrl, {
+      method: 'GET',
+      headers: buildVintedHeaders(),
+      credentials: 'include',
+    });
+  };
+
+  const postVintedProgress = (page: number, done: boolean, error?: string) => {
+    window.postMessage(
+      {
+        type: WINDOW_MSG_PREFIX,
+        action: 'VINTED_COLLECT_PROGRESS',
+        page,
+        done,
+        error,
+      },
+      window.location.origin,
+    );
+  };
+
+  if (window.location.pathname.startsWith('/my_orders')) {
+    const fetchFirstPage = async () => {
+      try {
+        const res = await fetchVintedPage(1);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (looksLikeVintedOrderResponse(json)) {
+          postOrderData(json);
+        }
+      } catch {
+        // Auth or network may not be ready yet — ignore silently
+      }
+    };
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      setTimeout(fetchFirstPage, 1500);
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(fetchFirstPage, 1500);
+      });
+    }
+  }
+
+  const runVintedCollect = async () => {
+    vintedCollectRunning = true;
+    let page = 0;
+    let totalPages: number | null = null;
+
+    try {
+      while (vintedCollectRunning) {
+        const nextPage = page + 1;
+        const res = await fetchVintedPage(nextPage);
+
+        if (!res.ok) {
+          postVintedProgress(page, true, `HTTP ${res.status}`);
+          vintedCollectRunning = false;
+          return;
+        }
+
+        const json = (await res.json()) as { my_orders?: unknown[] };
+        if (!looksLikeVintedOrderResponse(json)) {
+          break;
+        }
+
+        const pagination = extractVintedPagination(json);
+        if (pagination) {
+          totalPages = pagination.totalPages;
+        }
+
+        const entriesCount = json.my_orders?.length ?? 0;
+        if (entriesCount > 0) {
+          postOrderData(json);
+        }
+
+        page = nextPage;
+        postVintedProgress(page, false);
+
+        if (entriesCount === 0 || (totalPages !== null && page >= totalPages)) {
+          break;
+        }
+
+        await new Promise((r) => setTimeout(r, 600));
+      }
+
+      postVintedProgress(page, true);
+    } catch (err) {
+      postVintedProgress(page, true, String(err));
+    } finally {
+      vintedCollectRunning = false;
+    }
+  };
+
+  window.addEventListener('message', (event: MessageEvent) => {
+    if (event.source !== window || event.origin !== window.location.origin) return;
+    const data = event.data;
+    if (!data || data.type !== WINDOW_MSG_PREFIX) return;
+
+    if (data.action === 'START_VINTED_COLLECT') {
+      if (!vintedCollectRunning) {
+        runVintedCollect();
+      }
+    } else if (data.action === 'STOP_VINTED_COLLECT') {
+      vintedCollectRunning = false;
     }
   });
 }

@@ -8,7 +8,8 @@
     "temu": "Temu",
     "allegro": "Allegro",
     "amazon": "Amazon",
-    "olx": "OLX"
+    "olx": "OLX",
+    "vinted": "Vinted"
   },
   "actions": {
     "openOrders": "Bestellungen öffnen",
@@ -32,13 +33,15 @@
     "instructionsAllegro": "Öffnen Sie Ihre Allegro-Bestellseite (allegro.pl oder allegro.cz) und durchsuchen Sie sie. Bestellungen werden automatisch erfasst.",
     "instructionsAliexpress": "Öffnen Sie Ihre AliExpress-Bestellseite und durchsuchen Sie sie. Bestellungen werden automatisch erfasst.",
     "instructionsAmazon": "Öffnen Sie Ihre Amazon-Bestellseite und durchsuchen Sie sie. Bestellungen werden automatisch erfasst.",
-    "instructionsAll": "Öffnen Sie Ihre AliExpress-, Temu-, Allegro-, Amazon- oder OLX-Bestellseite und durchsuchen Sie sie. Bestellungen werden automatisch erfasst.",
+    "instructionsAll": "Öffnen Sie Ihre AliExpress-, Temu-, Allegro-, Amazon-, OLX- oder Vinted-Bestellseite und durchsuchen Sie sie. Bestellungen werden automatisch erfasst.",
     "goToTemu": "Zu Temu-Bestellungen",
     "goToAllegro": "Zu Allegro-Bestellungen",
     "goToAliexpress": "Zu AliExpress-Bestellungen",
     "goToAmazon": "Zu Amazon-Bestellungen",
     "instructionsOlx": "Öffnen Sie Ihre OLX-Bestellseite (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) und durchsuchen Sie sie. Bestellungen werden automatisch erfasst.",
-    "goToOlx": "Zu OLX-Bestellungen"
+    "goToOlx": "Zu OLX-Bestellungen",
+    "instructionsVinted": "Öffnen Sie Ihre Vinted-Bestellseite und durchsuchen Sie sie. Bestellungen werden automatisch erfasst.",
+    "goToVinted": "Zu Vinted-Bestellungen"
   },
   "loading": "Laden...",
   "footer": "Einkaufs-Sammler v{{version}}",

@@ -31,6 +31,9 @@ export {
   OLX_DOMAINS,
   OLX_ORDER_PATTERNS,
   OLX_API_PATTERNS,
+  VINTED_DOMAINS,
+  VINTED_ORDER_PATTERNS,
+  VINTED_API_PATTERNS,
   POPUP_WIDTH,
   POPUP_HEIGHT,
 } from './constants';
@@ -87,6 +90,14 @@ export {
   looksLikeOlxOrderResponse,
   parseOlxApiResponse,
   extractOlxPagination,
+  // Vinted
+  getVintedApiBaseUrl,
+  getVintedDomain,
+  isVintedHost,
+  isVintedOrderApiUrl,
+  looksLikeVintedOrderResponse,
+  parseVintedApiResponse,
+  extractVintedPagination,
 } from './providers';
 
 // ─── Export ─────────────────────────────────────────────────

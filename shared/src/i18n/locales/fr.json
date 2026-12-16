@@ -8,7 +8,8 @@
     "temu": "Temu",
     "allegro": "Allegro",
     "amazon": "Amazon",
-    "olx": "OLX"
+    "olx": "OLX",
+    "vinted": "Vinted"
   },
   "actions": {
     "openOrders": "Ouvrir les Commandes",
@@ -32,13 +33,15 @@
     "instructionsAllegro": "Ouvrez votre page de commandes Allegro (allegro.pl ou allegro.cz) et parcourez-les. Les commandes seront capturées automatiquement.",
     "instructionsAliexpress": "Ouvrez votre page de commandes AliExpress et parcourez-les. Les commandes seront capturées automatiquement.",
     "instructionsAmazon": "Ouvrez votre page de commandes Amazon et parcourez-les. Les commandes seront capturées automatiquement.",
-    "instructionsAll": "Ouvrez votre page de commandes AliExpress, Temu, Allegro, Amazon ou OLX et parcourez-les. Les commandes seront capturées automatiquement.",
+    "instructionsAll": "Ouvrez votre page de commandes AliExpress, Temu, Allegro, Amazon, OLX ou Vinted et parcourez-les. Les commandes seront capturées automatiquement.",
     "goToTemu": "Aller aux Commandes Temu",
     "goToAllegro": "Aller aux Commandes Allegro",
     "goToAliexpress": "Aller aux Commandes AliExpress",
     "goToAmazon": "Aller aux Commandes Amazon",
     "instructionsOlx": "Ouvrez votre page d'achats OLX Europe (olx.pl, olx.ro, olx.ua, olx.bg, olx.pt, olx.kz) et parcourez-les. Les commandes seront capturées automatiquement.",
-    "goToOlx": "Aller aux Commandes OLX"
+    "goToOlx": "Aller aux Commandes OLX",
+    "instructionsVinted": "Ouvrez votre page d'achats Vinted et parcourez-les. Les commandes seront capturées automatiquement.",
+    "goToVinted": "Aller aux Commandes Vinted"
   },
   "loading": "Chargement...",
   "footer": "Collecteur d'Achats v{{version}}",

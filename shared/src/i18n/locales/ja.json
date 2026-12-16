@@ -8,7 +8,8 @@
     "temu": "Temu",
     "allegro": "Allegro",
     "amazon": "Amazon",
-    "olx": "OLX"
+    "olx": "OLX",
+    "vinted": "Vinted"
   },
   "actions": {
     "openOrders": "注文を開く",
@@ -32,13 +33,15 @@
     "instructionsAllegro": "Allegroの注文ページ（allegro.plまたはallegro.cz）を開いて閲覧してください。注文は自動的にキャプチャされます。",
     "instructionsAliexpress": "AliExpressの注文ページを開いて閲覧してください。注文は自動的にキャプチャされます。",
     "instructionsAmazon": "Amazonの注文ページを開いて閲覧してください。注文は自動的にキャプチャされます。",
-    "instructionsAll": "AliExpress、Temu、Allegro、Amazon、またはOLXの注文ページを開いて閲覧してください。注文は自動的にキャプチャされます。",
+    "instructionsAll": "AliExpress、Temu、Allegro、Amazon、OLX、またはVintedの注文ページを開いて閲覧してください。注文は自動的にキャプチャされます。",
     "goToTemu": "Temuの注文へ",
     "goToAllegro": "Allegroの注文へ",
     "goToAliexpress": "AliExpressの注文へ",
     "goToAmazon": "Amazonの注文へ",
     "instructionsOlx": "OLX Europeの購入履歴ページ（olx.pl、olx.ro、olx.ua、olx.bg、olx.pt、olx.kz）を開いて閲覧してください。注文は自動的にキャプチャされます。",
-    "goToOlx": "OLXの注文へ"
+    "goToOlx": "OLXの注文へ",
+    "instructionsVinted": "Vintedの購入履歴ページを開いて閲覧してください。注文は自動的にキャプチャされます。",
+    "goToVinted": "Vintedの注文へ"
   },
   "loading": "読み込み中...",
   "footer": "購入コレクター v{{version}}",

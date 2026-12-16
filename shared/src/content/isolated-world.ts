@@ -15,6 +15,7 @@ import {
   isAmazonOrderPage,
 } from '../providers/amazon/interceptor';
 import { isOlxHost } from '../providers/olx/interceptor';
+import { isVintedHost } from '../providers/vinted/interceptor';
 import {
   extractNextPageUrl,
   extractTotalOrderCount,
@@ -25,7 +26,7 @@ const LOG_PREFIX = '[MPC:isolated]';
 
 // ─── Provider detection ─────────────────────────────────────
 
-type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'olx' | 'unknown';
+type Provider = 'aliexpress' | 'temu' | 'allegro-pl' | 'allegro-cz' | 'amazon' | 'olx' | 'vinted' | 'unknown';
 
 function detectProvider(): Provider {
   const hostname = window.location.hostname;
@@ -34,6 +35,7 @@ function detectProvider(): Provider {
   if (hostname.includes('allegro.pl')) return 'allegro-pl';
   if (hostname.includes('allegro.cz')) return 'allegro-cz';
   if (isOlxHost(hostname)) return 'olx';
+  if (isVintedHost(hostname)) return 'vinted';
   if (isAmazonHost(hostname)) return 'amazon';
   return 'unknown';
 }
@@ -43,7 +45,7 @@ const currentProvider = detectProvider();
 // ─── Safe runtime messaging ─────────────────────────────────
 
 function safeSendMessage(
-  message: RuntimeMessage & { _rawApiResponse?: unknown; _providerId?: string },
+  message: RuntimeMessage & { _rawApiResponse?: unknown; _providerId?: string; _origin?: string },
 ): void {
   try {
     const maybePromise = chrome.runtime.sendMessage(message) as Promise<unknown> | undefined;
@@ -71,6 +73,7 @@ window.addEventListener('message', (event: MessageEvent) => {
       orders: data.orders ?? [],
       _rawApiResponse: data._rawApiResponse,
       _providerId: data._providerId || currentProvider,
+      _origin: data._origin || window.location.origin,
     });
   } else if (data.action === 'COLLECTION_STATUS') {
     safeSendMessage({
@@ -423,6 +426,40 @@ function runAutoCollectOlx(): Promise<void> {
   });
 }
 
+// ─── Vinted auto-collect (API pagination in main world) ─────
+
+function runAutoCollectVinted(): Promise<void> {
+  return new Promise((resolve) => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== window || event.origin !== window.location.origin) return;
+      const data = event.data;
+      if (!data || data.type !== WINDOW_MSG_PREFIX || data.action !== 'VINTED_COLLECT_PROGRESS') {
+        return;
+      }
+
+      if (typeof data.page === 'number') {
+        autoCollectPage = data.page;
+      }
+      const done = Boolean(data.done);
+      reportProgress(autoCollectPage, done, data.error as string | undefined);
+
+      if (done) {
+        window.removeEventListener('message', onMessage);
+        resolve();
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    window.postMessage(
+      {
+        type: WINDOW_MSG_PREFIX,
+        action: 'START_VINTED_COLLECT',
+      },
+      window.location.origin,
+    );
+  });
+}
+
 // ─── Unified auto-collect entry point ───────────────────────
 
 async function runAutoCollect(): Promise<void> {
@@ -434,6 +471,8 @@ async function runAutoCollect(): Promise<void> {
     await runAutoCollectAmazon();
   } else if (currentProvider === 'olx') {
     await runAutoCollectOlx();
+  } else if (currentProvider === 'vinted') {
+    await runAutoCollectVinted();
   } else {
     await runAutoCollectStandard();
   }
@@ -448,6 +487,14 @@ function stopAutoCollect(): void {
       {
         type: WINDOW_MSG_PREFIX,
         action: 'STOP_OLX_COLLECT',
+      },
+      window.location.origin,
+    );
+  } else if (currentProvider === 'vinted') {
+    window.postMessage(
+      {
+        type: WINDOW_MSG_PREFIX,
+        action: 'STOP_VINTED_COLLECT',
       },
       window.location.origin,
     );

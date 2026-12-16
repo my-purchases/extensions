@@ -14,6 +14,13 @@ import {
   looksLikeOlxOrderResponse,
 } from '@shared/providers/olx/interceptor';
 import { isTemuOrderApiUrl, looksLikeTemuOrderResponse } from '@shared/providers/temu/interceptor';
+import {
+  getVintedApiBaseUrl,
+  getVintedDomain,
+  isVintedHost,
+  isVintedOrderApiUrl,
+  looksLikeVintedOrderResponse,
+} from '@shared/providers/vinted/interceptor';
 
 describe('Provider interceptors', () => {
   it('matches AliExpress URLs and responses', () => {
@@ -85,13 +92,38 @@ describe('Provider interceptors', () => {
     expect(isOlxOrderApiUrl('https://www.olx.pl/d/oferta/test.html')).toBe(false);
     expect(isOlxOrderApiUrl('https://evil.example/order-overview/v1/purchases')).toBe(false);
 
-    expect(
-      looksLikeOlxOrderResponse({
-        data: { entries: [{ shortId: 'ABC123', items: { entries: [] } }], total: 1 },
-      }),
-    ).toBe(true);
+    expect(looksLikeOlxOrderResponse({ data: { entries: [{ shortId: 'ABC123', items: { entries: [] } }], total: 1 } })).toBe(true);
     expect(looksLikeOlxOrderResponse({ data: { entries: [], total: 0 } })).toBe(true);
     expect(looksLikeOlxOrderResponse({ data: { entries: [] } })).toBe(false);
     expect(looksLikeOlxOrderResponse({})).toBe(false);
+  });
+
+  it('matches Vinted hosts, API URLs (purchased only), and responses', () => {
+    expect(isVintedHost('www.vinted.pl')).toBe(true);
+    expect(isVintedHost('api.vinted.de')).toBe(true);
+    expect(isVintedHost('www.vinted.co.uk')).toBe(true);
+    expect(isVintedHost('www.vinted.com.au')).toBe(true);
+    expect(isVintedHost('notvinted.pl')).toBe(false);
+
+    expect(getVintedDomain('api.vinted.fr')).toBe('vinted.fr');
+    expect(getVintedApiBaseUrl('www.vinted.pl')).toBe('https://api.vinted.pl');
+    expect(getVintedApiBaseUrl('www.vinted.com')).toBe('https://api.www.vinted.com');
+
+    expect(
+      isVintedOrderApiUrl(
+        'https://api.vinted.pl/escrow-orders/api/v2/current-user/escrow-orders?page=1&per_page=20&type=purchased',
+      ),
+    ).toBe(true);
+    expect(
+      isVintedOrderApiUrl(
+        'https://api.vinted.pl/escrow-orders/api/v2/current-user/escrow-orders?page=1&per_page=20&type=sold',
+      ),
+    ).toBe(false);
+    expect(
+      isVintedOrderApiUrl('https://evil.example/escrow-orders/api/v2/current-user/escrow-orders?type=purchased'),
+    ).toBe(false);
+
+    expect(looksLikeVintedOrderResponse({ my_orders: [] })).toBe(true);
+    expect(looksLikeVintedOrderResponse({})).toBe(false);
   });
 });

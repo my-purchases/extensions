@@ -358,6 +358,54 @@ function createMockOrders() {
       tags: [],
       providerId: 'olx',
     },
+    {
+      id: 'vinted-14829011234-1',
+      orderId: '14829011234',
+      orderLineId: '14829011234-0',
+      productId: '6198432100',
+      skuId: '6198432100',
+      title: 'Patagonia Better Sweater 1/4-Zip Fleece Navy',
+      price: '185.00 PLN',
+      priceInfo: '185.00 PLN|185|00',
+      currency: 'PLN',
+      quantity: 1,
+      orderDate: 'Dec 10, 2025',
+      orderDateIso: '2025-12-10',
+      status: 'Completed',
+      storeName: 'nordic_closet',
+      storePageUrl: 'https://www.vinted.pl',
+      productUrl: 'https://www.vinted.pl/items/6198432100',
+      imageUrl: '',
+      attributes: 'InPost Paczkomat 24/7',
+      timestamp: new Date('2025-12-10T14:20:00Z').getTime(),
+      ignoreExport: false,
+      tags: [],
+      providerId: 'vinted',
+    },
+    {
+      id: 'vinted-14829011999-1',
+      orderId: '14829011999',
+      orderLineId: '14829011999-0',
+      productId: '6200199412',
+      skuId: '6200199412',
+      title: 'Nintendo Switch Pro Controller Original Box',
+      price: '160.00 PLN',
+      priceInfo: '160.00 PLN|160|00',
+      currency: 'PLN',
+      quantity: 1,
+      orderDate: 'Nov 28, 2025',
+      orderDateIso: '2025-11-28',
+      status: 'Completed',
+      storeName: 'retro_games_pl',
+      storePageUrl: 'https://www.vinted.pl',
+      productUrl: 'https://www.vinted.pl/items/6200199412',
+      imageUrl: '',
+      attributes: 'DPD Pickup',
+      timestamp: new Date('2025-11-28T09:45:00Z').getTime(),
+      ignoreExport: false,
+      tags: [],
+      providerId: 'vinted',
+    },
   ];
 }
 
@@ -365,7 +413,7 @@ function createMockStatus() {
   return {
     providerId: 'aliexpress',
     isCollecting: false,
-    ordersCollected: 13,
+    ordersCollected: 15,
     lastCollectedAt: new Date().toISOString(),
     error: null,
   };
@@ -702,7 +750,7 @@ function buildSmallPromoHTML() {
     position: relative;
   }
   .platforms {
-    display: flex; gap: 8px; position: relative;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 380px; position: relative;
   }
   .platform-pill {
     font-size: 11px; font-weight: 500;
@@ -731,6 +779,7 @@ function buildSmallPromoHTML() {
     <span class="platform-pill">Allegro</span>
     <span class="platform-pill">Amazon</span>
     <span class="platform-pill">OLX</span>
+    <span class="platform-pill">Vinted</span>
   </div>
   <div class="formats">
     <span class="format">CSV</span>
@@ -870,7 +919,7 @@ function buildBannerHTML(popupScreenshotPath) {
       with One Click
     </div>
     <div class="subtitle">
-      Automatically capture orders from 5 platforms and export to CSV, JSON, HTML, or clipboard.
+      Automatically capture orders from 6 platforms and export to CSV, JSON, HTML, or clipboard.
     </div>
     <div class="platforms">
       <span class="platform-pill">AliExpress</span>
@@ -878,6 +927,7 @@ function buildBannerHTML(popupScreenshotPath) {
       <span class="platform-pill">Allegro</span>
       <span class="platform-pill">Amazon</span>
       <span class="platform-pill">OLX</span>
+      <span class="platform-pill">Vinted</span>
     </div>
     <div class="features">
       <div class="feature"><span class="feature-dot"></span> 15 Languages</div>

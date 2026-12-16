@@ -21,11 +21,13 @@ import { parseApiResponse } from '../providers/aliexpress/parser';
 import { parseAllegroApiResponse } from '../providers/allegro/parser';
 import { parseOlxApiResponse } from '../providers/olx/parser';
 import { parseTemuApiResponse } from '../providers/temu/parser';
+import { parseVintedApiResponse } from '../providers/vinted/parser';
 import {
   AMAZON_ORDER_PATTERNS,
   OLX_ORDER_PATTERNS,
   STORAGE_KEY_AUTO_COLLECT,
   TEMU_ORDER_PATTERNS,
+  VINTED_ORDER_PATTERNS,
 } from '../constants';
 
 import {
@@ -50,7 +52,7 @@ const LOG_PREFIX = '[MPC:sw]';
 export interface BackgroundHandler {
   /** Handle an incoming RuntimeMessage and return a RuntimeResponse. */
   handleMessage(
-    message: RuntimeMessage & { _rawApiResponse?: unknown; _providerId?: string },
+    message: RuntimeMessage & { _rawApiResponse?: unknown; _providerId?: string; _origin?: string },
   ): Promise<RuntimeResponse>;
 
   /** Call on extension install/update (wire to runtime.onInstalled). */
@@ -135,6 +137,7 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
       }),
       api.queryTabs({ url: AMAZON_ORDER_PATTERNS as unknown as string[] }),
       api.queryTabs({ url: OLX_ORDER_PATTERNS as unknown as string[] }),
+      api.queryTabs({ url: VINTED_ORDER_PATTERNS as unknown as string[] }),
     ]);
 
     const allTabs = tabGroups.flat();
@@ -144,7 +147,7 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
   // ── Message handler ───────────────────────────────────────
 
   async function handleMessage(
-    message: RuntimeMessage & { _rawApiResponse?: unknown; _providerId?: string },
+    message: RuntimeMessage & { _rawApiResponse?: unknown; _providerId?: string; _origin?: string },
   ): Promise<RuntimeResponse> {
     switch (message.type) {
       case 'ORDERS_CAPTURED': {
@@ -163,6 +166,8 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
             );
           } else if (providerId === 'olx') {
             parsed = parseOlxApiResponse(message._rawApiResponse);
+          } else if (providerId === 'vinted') {
+            parsed = parseVintedApiResponse(message._rawApiResponse, message._origin);
           } else if (providerId === 'amazon') {
             // Amazon orders are parsed in the content script (DOMParser unavailable in SW).
             // They arrive as pre-parsed OrderItem[] in message.orders — nothing to do here.
@@ -327,7 +332,7 @@ export function createBackgroundHandler(api: BrowserAPI): BackgroundHandler {
           return {
             success: false,
             error:
-              'No orders page found. Open the AliExpress, Temu, Allegro, Amazon, or OLX orders page first.',
+              'No orders page found. Open the AliExpress, Temu, Allegro, Amazon, OLX, or Vinted orders page first.',
           };
         }
 

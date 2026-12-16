@@ -222,6 +222,52 @@ export const OLX_API_PATTERNS = [
   '/order-overview/v1/purchases',
 ] as const;
 
+// ─── Vinted ─────────────────────────────────────────────────
+
+/** All supported Vinted marketplace domains */
+export const VINTED_DOMAINS = [
+  'vinted.pl',
+  'vinted.fr',
+  'vinted.de',
+  'vinted.co.uk',
+  'vinted.com',
+  'vinted.es',
+  'vinted.it',
+  'vinted.nl',
+  'vinted.be',
+  'vinted.at',
+  'vinted.pt',
+  'vinted.cz',
+  'vinted.sk',
+  'vinted.lt',
+  'vinted.lv',
+  'vinted.ee',
+  'vinted.se',
+  'vinted.dk',
+  'vinted.fi',
+  'vinted.ro',
+  'vinted.hu',
+  'vinted.hr',
+  'vinted.gr',
+  'vinted.ie',
+  'vinted.lu',
+  'vinted.si',
+  'vinted.com.au',
+] as const;
+
+/** Vinted buyer purchases page URL patterns */
+export const VINTED_ORDER_PATTERNS: readonly string[] = VINTED_DOMAINS.map(
+  (d) => `*://*.${d}/my_orders*`,
+);
+
+/**
+ * Vinted buyer purchases API URL patterns to intercept.
+ * Real endpoint: GET https://api.{domain}/escrow-orders/api/v2/current-user/escrow-orders?page=1&per_page=20&type=purchased
+ */
+export const VINTED_API_PATTERNS = [
+  '/escrow-orders/api/v2/current-user/escrow-orders',
+] as const;
+
 /** Default popup dimensions */
 export const POPUP_WIDTH = 420;
 export const POPUP_HEIGHT = 560;

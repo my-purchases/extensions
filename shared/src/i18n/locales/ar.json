@@ -8,7 +8,8 @@
     "temu": "Temu",
     "allegro": "Allegro",
     "amazon": "Amazon",
-    "olx": "OLX"
+    "olx": "OLX",
+    "vinted": "Vinted"
   },
   "actions": {
     "openOrders": "فتح الطلبات",
@@ -32,13 +33,15 @@
     "instructionsAllegro": "افتح صفحة طلبات Allegro (allegro.pl أو allegro.cz) وتصفحها. سيتم التقاط الطلبات تلقائياً.",
     "instructionsAliexpress": "افتح صفحة طلبات AliExpress وتصفحها. سيتم التقاط الطلبات تلقائياً.",
     "instructionsAmazon": "افتح صفحة طلبات Amazon وتصفحها. سيتم التقاط الطلبات تلقائياً.",
-    "instructionsAll": "افتح صفحة طلبات AliExpress أو Temu أو Allegro أو Amazon أو OLX وتصفحها. سيتم التقاط الطلبات تلقائياً.",
+    "instructionsAll": "افتح صفحة طلبات AliExpress أو Temu أو Allegro أو Amazon أو OLX أو Vinted وتصفحها. سيتم التقاط الطلبات تلقائياً.",
     "goToTemu": "الذهاب إلى طلبات Temu",
     "goToAllegro": "الذهاب إلى طلبات Allegro",
     "goToAliexpress": "الذهاب إلى طلبات AliExpress",
     "goToAmazon": "الذهاب إلى طلبات Amazon",
     "instructionsOlx": "افتح صفحة مشتريات OLX Europe (olx.pl، olx.ro، olx.ua، olx.bg، olx.pt، olx.kz) وتصفحها. سيتم التقاط الطلبات تلقائياً.",
-    "goToOlx": "الذهاب إلى طلبات OLX"
+    "goToOlx": "الذهاب إلى طلبات OLX",
+    "instructionsVinted": "افتح صفحة مشتريات Vinted وتصفحها. سيتم التقاط الطلبات تلقائياً.",
+    "goToVinted": "الذهاب إلى طلبات Vinted"
   },
   "loading": "جاري التحميل...",
   "footer": "جامع مشترياتي v{{version}}",
