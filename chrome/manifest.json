@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "My Purchases Collector",
-  "description": "Automatically collect and export your AliExpress, Temu, Allegro, Amazon, OLX, and Vinted orders to CSV, JSON, HTML, or clipboard.",
+  "description": "Collect & export AliExpress, Temu, Amazon, OLX & Vinted orders. Works on Chrome, Brave, Edge & Chromium browsers. Local.",
   "version": "1.2.0",
   "icons": {
     "16": "public/icons/icon16.png",

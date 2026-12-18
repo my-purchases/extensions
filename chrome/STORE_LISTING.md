@@ -4,11 +4,11 @@
 My Purchases Collector
 
 ## Short Description (132 chars max)
-Collect & export AliExpress, Temu, Allegro, Amazon, OLX & Vinted orders. Works on Chrome, Brave, Edge & Chromium browsers. Local.
+Collect & export AliExpress, Temu, Amazon, OLX & Vinted orders. Works on Chrome, Brave, Edge & Chromium browsers. Local.
 
 ## Detailed Description
 
-My Purchases Collector automatically captures your order data from AliExpress, Temu, Allegro, Amazon, OLX, and Vinted as you browse — no manual copy-pasting, no scraping.
+My Purchases Collector automatically captures your order data from supported platforms as you browse — no manual copy-pasting, no scraping.
 
 SUPPORTED BROWSERS (ALL CHROMIUM-BASED)
 Works seamlessly on all Chromium-based desktop browsers supporting Chrome Web Store Manifest V3 extensions
@@ -16,20 +16,19 @@ Works seamlessly on all Chromium-based desktop browsers supporting Chrome Web St
 SUPPORTED PLATFORMS
 • AliExpress
 • Temu
-• Allegro (allegro.pl and allegro.cz)
 • Amazon (21 marketplaces)
 • OLX Europe (6 marketplaces — OLX Delivery purchases)
 • Vinted (27 regional domains)
 
 HOW IT WORKS
-1. Install the extension and go to your order history on AliExpress, Temu, Allegro, Amazon, OLX, or Vinted
-2. Orders are captured automatically — from API responses (AliExpress, Temu, Allegro, OLX, Vinted) or by parsing the page (Amazon)
+1. Install the extension and go to your order history on supported platform
+2. Orders are captured automatically — from API responses or by parsing the page
 3. Click "Collect All" to load your entire order history with one click
 4. Export to CSV, JSON, HTML, or copy to clipboard for Google Sheets
 
 FEATURES
 • Automatic data capture — order data collected in real-time as pages load
-• Supports AliExpress, Temu, Allegro, Amazon, OLX, and Vinted — filter by platform in the popup
+• Supports AliExpress, Temu, Amazon, OLX, and Vinted — filter by platform in the popup
 • Amazon: supports all 21 marketplaces, auto-collects across all years with pagination
 • One-click "Collect All" button to load all orders automatically
 • Export to CSV, JSON, HTML, or clipboard
